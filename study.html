@@ -3,223 +3,234 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101e2e">
-  <meta name="description" content="Compare how elevator controllers affect vertical acceleration at the center of gravity, cabin locations, and wing bending in a generic transport aircraft.">
-  <title>GustLab | Turbulence and ride comfort</title>
+  <meta name="theme-color" content="#0b2030">
+  <meta name="description" content="Compare simulated cabin acceleration, wing bending and elevator motion for four controllers in turbulence.">
+  <title>Controller study · GustLab</title>
   <style>
 :root {
   color-scheme: light;
-  --paper: #f5f7f8;
+  --paper: #f3f6f6;
   --white: #fff;
-  --ink: #172636;
-  --muted: #4e6375;
-  --line: #d1dce3;
-  --band: #e9eff3;
-  --highlight: #eef8f5;
+  --ink: #102738;
+  --muted: #48616f;
+  --line: #cedcdf;
+  --field: #788e98;
+  --highlight: #eaf5f3;
   --worse: #92361d;
   --axis: #41566a;
   --grid: #d9e4eb;
-  --zero: #98aabb;
+  --zero: #798e9e;
   --validation-band: #e7f2f0;
   --estimated: #087d70;
   --theory: #283f62;
   --karman: #885818;
   --karman-estimated: #9a4661;
-  --night: #101e2e;
-  --graph: #172a3d;
-  --mint: #76e6cd;
-  --accent: #006e62;
-  --open: #bacada;
-  --pd: #ffc783;
-  --tuned-pd: #e2bcff;
-  --lqr: #76e6cd;
-  font-family: "Aptos", "Segoe UI", system-ui, sans-serif;
+  --night: #0b2030;
+  --graph: #102b3d;
+  --mint: #7bf0ca;
+  --accent: #006958;
+  font: 16px/1.5 "Segoe UI", Arial, sans-serif;
   color: var(--ink);
   background: var(--paper);
-  font-synthesis: none;
-  line-height: 1.55;
 }
-
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body, p, h1, h2, h3, figure, dl, dd { margin: 0; }
-a { color: inherit; }
-button, input, select { font: inherit; }
+body, p, h1, h2, figure, dl, dd { margin: 0; }
+a { color: inherit; text-underline-offset: 3px; }
+button, input, select { font: inherit; cursor: pointer; }
+button:disabled { opacity: .58; cursor: default; }
 [hidden] { display: none !important; }
-:focus-visible { outline: 3px solid #18897c; outline-offset: 4px; }
-.wrap { width: min(1200px, calc(100% - 72px)); margin-inline: auto; }
-.skip { position: fixed; z-index: 2; top: 8px; left: 8px; padding: 8px 12px; transform: translateY(-130%); background: var(--white); color: var(--ink); }
-.skip:focus { transform: none; }
-.masthead, .hero { background: var(--night); color: #f1f6fc; }
-.masthead { border-bottom: 1px solid #314258; }
-.masthead-inner, .footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 12px 28px; }
-.masthead-inner { min-height: 63px; }
-.wordmark { display: inline-flex; align-items: center; gap: 12px; font-size: 1.18rem; line-height: 1; font-weight: 750; text-decoration: none; letter-spacing: -.04em; }
-.mark { display: grid; width: 30px; gap: 4px; transform: skew(-21deg); }
-.mark i { height: 2px; background: var(--mint); border-radius: 99px; }
-.mark i:nth-child(2) { margin-left: 5px; }
-.mark i:nth-child(3) { margin-left: 10px; }
-nav { display: flex; gap: clamp(12px, 3vw, 30px); }
-nav a { color: #cfdae5; font-size: .9rem; text-decoration: none; }
-nav a:hover, nav a:focus-visible { color: var(--mint); text-decoration: underline; text-underline-offset: 5px; }
-.hero { padding-block: clamp(38px, 7vw, 92px); border-bottom: 4px solid #76e6cd; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(225px, 1fr); gap: clamp(25px, 8vw, 104px); align-items: end; }
-h1 { max-width: 18ch; font-size: clamp(2.45rem, 5.7vw, 4.8rem); line-height: 1.02; letter-spacing: -.058em; font-weight: 730; }
-.lede { max-width: 55ch; margin-top: 21px; color: #d3dee9; font-size: clamp(1rem, 1.6vw, 1.18rem); }
-.hero-result { border-top: 1px solid #638996; padding-block: 16px 2px; }
-.context { color: #bdcbd8; font-size: .88rem; }
-.hero-value { font-size: clamp(2.9rem, 6vw, 5rem); line-height: 1.13; letter-spacing: -.055em; color: var(--mint); font-variant-numeric: tabular-nums; font-weight: 720; }
-.hero-value.worse { color: var(--pd); }
-.hero-caption { color: #e1e8ef; font-size: .94rem; }
-.hero-outcomes:not(:empty) { margin-top: 15px; padding-top: 9px; border-top: 1px solid #405a69; }
-.hero-outcomes > div { display: grid; grid-template-columns: 4.6rem minmax(0, 1fr); gap: 6px 10px; padding-block: 3px; }
-.hero-outcomes dt { color: #bdcbd8; font-size: .82rem; }
-.hero-outcomes dd { color: #e1eff3; font-size: .84rem; font-variant-numeric: tabular-nums; }
-
-.section { padding-block: clamp(33px, 5vw, 70px); }
-.section.compact { padding-bottom: 0; }
-.reading-guide { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 16px; margin-top: 16px; }
-.reading-guide details { padding: 10px 14px; align-self: start; background: var(--white); border: 1px solid var(--line); border-radius: 8px; }
-.reading-guide summary { cursor: pointer; font-size: .95rem; font-weight: 700; }
-.reading-guide p { margin-top: 6px; color: var(--muted); font-size: .91rem; }
-.section-intro { margin-bottom: 23px; max-width: 71ch; }
-h2 { font-size: clamp(1.65rem, 3.15vw, 2.34rem); font-weight: 730; line-height: 1.1; letter-spacing: -.045em; }
-.section-intro p, .validation-copy p { margin-top: 9px; color: var(--muted); }
-.explorer { display: grid; grid-template-columns: minmax(230px, 285px) minmax(0, 1fr); gap: 17px; align-items: start; }
-.controls, .result-panel, .plot-light { background: var(--white); border: 1px solid var(--line); border-radius: 12px; }
-.controls { padding: 20px; }
-.select-control { margin-bottom: 14px; }
-.select-control label { display: block; font-size: .88rem; font-weight: 700; }
-select { max-width: 100%; border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; color: var(--ink); background: var(--white); font-size: .875rem; }
-.select-control select { width: 100%; margin-top: 4px; }
-.condition { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 4px; margin-bottom: 17px; }
-.condition label, .condition output { font-size: .88rem; font-weight: 700; line-height: 1.3; }
-.condition output { color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.condition input {
-  --fill: 50%;
-  appearance: none;
-  grid-column: 1 / -1;
-  margin: 8px 0 3px;
-  width: 100%;
-  height: 22px;
-  border-radius: 99px;
-  background: linear-gradient(to right, #187b70 var(--fill), #d2dfe6 var(--fill)) center / 100% 5px no-repeat;
-  cursor: pointer;
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.plot-stack :focus-visible, footer :focus-visible { outline-color: #ffbc68; }
+.wrap { width: min(1190px, 92%); margin-inline: auto; }
+.section { padding-block: clamp(24px, 3vw, 38px); }
+.study-heading, .table-heading, .footer-inner {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 18px;
 }
-.condition input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border: 2px solid #176b60; border-radius: 50%; background: #fff; }
-.condition input::-moz-range-thumb { width: 14px; height: 14px; border: 2px solid #176b60; border-radius: 50%; background: #fff; }
-.condition input:disabled { cursor: default; opacity: .52; }
-.endpoints { display: flex; grid-column: 1 / -1; justify-content: space-between; color: var(--muted); font-size: .8rem; }
+h1, h2 { line-height: 1.18; letter-spacing: -.035em; }
+h1 { font-size: clamp(1.85rem, 3vw, 2.4rem); }
+h2 { font-size: clamp(1.4rem, 2.2vw, 1.85rem); }
+.study-heading nav { display: flex; flex-wrap: wrap; gap: 4px clamp(12px, 2vw, 25px); }
+.study-heading a, .observation a { color: var(--accent); font-size: .9rem; font-weight: 600; padding-block: 5px; }
+.study-heading a:hover, .observation a:hover { color: var(--ink); }
+.lede { color: var(--muted); margin-top: 8px; }
+#data-status, .error { margin-top: 18px; }
+.error { padding: 10px 14px; border-left: 3px solid #ab4620; background: #fff2e7; color: #803a1f; }
+#export-status:not(:empty) {
+  position: fixed; z-index: 5; bottom: 12px; inset-inline: 12px; margin: auto;
+  pointer-events: none;
+  color: white; background: var(--night); width: fit-content; max-width: calc(100% - 24px);
+  border: 1px solid var(--mint); padding: 9px 14px; overflow-wrap: anywhere; font-size: .9rem;
+}
+
+.controls {
+  display: grid; grid-template-columns: minmax(0, 1.38fr) .7fr .7fr 1fr 1fr;
+  gap: 14px 22px; margin-top: 24px; align-items: start;
+}
+.controls:has(#altitude-control[hidden]) { grid-template-columns: 1.38fr .7fr 1fr 1fr; }
+.controls > * { min-width: 0; }
+.controls label, .trade-controls label, .condition output { font-size: .875rem; font-weight: 600; }
+.select-control label { display: block; }
+select, button {
+  border: 1px solid var(--field); border-radius: 5px; color: var(--ink);
+  background: var(--white); padding: 6px 9px; font-size: .925rem; min-height: 39px; max-width: 100%;
+}
+button { font-weight: 600; color: var(--accent); }
+button:enabled:hover, select:hover { border-color: var(--accent); }
+button:enabled:hover { text-decoration: underline; text-underline-offset: 3px; }
+.select-control select { display: block; margin-top: 5px; width: 100%; }
+.condition { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1px 6px; }
+.condition output { color: var(--accent); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.condition input { grid-column: 1 / -1; margin: 3px 0 0; width: 100%; height: 25px; accent-color: var(--accent); }
+.endpoints { display: flex; grid-column: 1 / -1; justify-content: space-between; color: var(--muted); font-size: .78rem; }
 .condition input[hidden] + .endpoints { display: none; }
-.control-help, .table-note { font-size: .875rem; color: var(--muted); }
-.settings { margin-block: 18px; padding-block: 10px; border-block: 1px solid var(--line); font-size: .9rem; }
-.settings div { display: flex; gap: 8px; justify-content: space-between; }
+.settings { display: flex; flex-wrap: wrap; gap: 4px 25px; margin-block: 10px 18px; font-size: .875rem; }
+.settings div { display: flex; gap: 6px; }
 .settings dt { color: var(--muted); }
-.settings dd { font-variant-numeric: tabular-nums; font-weight: 700; }
-.plot-stack { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.chart-pair { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
-.plot-controls { padding: 10px 13px; border-radius: 8px; background: var(--graph); color: #f4f8fa; }
-.plot-controls h3 { font-size: 1rem; font-weight: 700; }
-.plot { min-width: 0; border-radius: 12px; padding: 17px 19px 12px; }
-.plot-dark { background: var(--graph); color: #f4f8fa; border: 1px solid #2d455a; }
-.plot figcaption { display: flex; gap: 3px 14px; align-items: center; justify-content: space-between; }
-.plot figcaption strong { font-size: 1.02rem; }
-.plot figcaption span { color: var(--muted); font-size: .85rem; }
-.plot-dark figcaption span { color: #bccddd; }
-canvas { display: block; width: 100%; height: 192px; margin-top: 6px; }
-#accel, #accel-karman, #wing { height: 217px; }
-#psd, #measured-psd { height: 247px; }
-.trace-options, .psd-legend { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 3px; margin-top: 7px; }
-.trace-options label, .trace-options span, .psd-legend span { display: inline-flex; align-items: center; gap: 6px; font-size: .875rem; }
-.trace-options label { color: #d7e4f0; cursor: pointer; }
-.trace-options > span { color: #d7e4f0; }
-.trace-options input { margin: 0; width: 14px; height: 14px; accent-color: var(--mint); }
-.plot-download, .subtle-button { border: 1px solid var(--line); border-radius: 7px; background: var(--white); color: var(--accent); cursor: pointer; padding: 4px 9px; font-size: .875rem; font-weight: 700; }
-.plot-dark .plot-download { border-color: #60758a; background: #22384b; color: #e4f5fb; }
-.plot-download:hover, .subtle-button:hover { text-decoration: underline; text-underline-offset: 3px; }
-.swatch { display: inline-block; width: 16px; border-top: 2px solid; border-color: currentColor; align-self: center; }
-.swatch.open { border-color: var(--open); }
-.swatch.pd { border-color: var(--pd); border-top-style: dashed; }
-.swatch.tuned-pd { border-color: var(--tuned-pd); border-top-style: dotted; }
-.swatch.lqr { border-color: var(--lqr); }
+.settings dd { font-variant-numeric: tabular-nums; font-weight: 600; }
+.controls:has(#altitude-control:not([hidden])) + .settings div:first-child { display: none; }
+
+.study-summary {
+  display: grid; align-items: center; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr);
+  gap: 14px clamp(25px, 5vw, 60px); background: var(--white); padding: 14px 22px;
+  border-block: 1px solid var(--line);
+}
+#hero-context { color: var(--muted); font-size: .9rem; font-weight: 600; letter-spacing: normal; line-height: 1.45; }
+#hero-value { display: block; margin: 2px 0 3px; font-size: 2.4rem; line-height: 1.18; letter-spacing: -.04em; color: var(--accent); }
+#hero-value.worse { color: var(--worse); }
+#hero-result { font-size: .94rem; }
+.outcomes th, .outcomes td { padding: 3px 6px; font-size: .875rem; }
+.outcomes tr:last-child > * { border-color: var(--field); }
+details { margin-top: 10px; }
+summary { color: var(--accent); cursor: pointer; padding-block: 7px; font-weight: 600; font-size: .925rem; }
+summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.reading-guide { margin-block: 4px 7px; }
+.reading-guide p { max-width: 94ch; margin-bottom: 8px; color: var(--muted); font-size: .925rem; }
+
+.plot-stack { background: var(--graph); color: #f4f8fa; }
+.chart-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); gap: 1px; background: #3a5463; }
+.plot-controls, .plot { padding: 15px 20px; min-width: 0; }
+.plot-controls, .plot-stack > .plot { border-top: 1px solid #3a5463; }
+.plot-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; padding-bottom: 0; }
+.plot-controls h2 { font-size: 1.05rem; letter-spacing: -.01em; font-weight: 650; }
+.plot-dark { background: var(--graph); color: #f4f8fa; }
+.plot-light { background: var(--white); padding-inline: 0; }
+.plot figcaption { display: flex; gap: 4px 12px; align-items: center; justify-content: space-between; }
+.plot-download { font-size: .85rem; padding: 4px 10px; min-height: 33px; }
+.plot-dark .plot-download { background: var(--graph); color: white; border-color: #718797; }
+.plot-dark .plot-download:enabled:hover { border-color: var(--mint); }
+canvas { display: block; width: 100%; height: 190px; margin-top: 6px; }
+#accel, #accel-karman, #wing { height: 220px; }
+#psd, #measured-psd, #tradeoff { height: 258px; }
+.trace-options, .psd-legend { display: flex; flex-wrap: wrap; gap: 4px 17px; align-items: center; }
+.plot .trace-options, .psd-legend { margin-top: 8px; }
+.trace-options label, .trace-options > span, .psd-legend span { display: inline-flex; align-items: center; gap: 6px; font-size: .875rem; }
+.trace-options label, .trace-options > span { color: #e4f0f6; }
+.trace-options label { cursor: pointer; min-height: 32px; }
+.trace-options input { margin: 0; width: 16px; height: 16px; accent-color: var(--mint); }
+#no-traces, #trade-empty { width: 100%; padding-block: 6px; }
+.swatch { display: inline-block; width: 19px; height: 0; border-top: 2px solid; }
+.swatch.open { border-color: #ffbe71; }
+label .swatch.open { border-top-style: dashed; }
+.swatch.pd { border-color: #becce1; border-top-style: dotted; }
+.swatch.tuned-pd { border-color: var(--mint); }
+.swatch.lqr { border-color: #f5b2dc; }
+label .swatch.lqr { width: 11px; margin-right: 8px; position: relative; }
+label .swatch.lqr::after { content: ""; width: 3px; border-top: 2px solid #f5b2dc; position: absolute; left: 14px; top: -2px; }
 .swatch.empirical { border-color: var(--estimated); }
 .swatch.theoretical { border-color: var(--theory); border-top-style: dashed; }
 .swatch.karman { border-color: var(--karman); border-top-style: dotted; }
 .swatch.karman-estimated { border-color: var(--karman-estimated); }
 
-.band { background: var(--band); border-block: 1px solid var(--line); }
-.result-panel { padding: 21px; }
-.table-heading { display: flex; justify-content: space-between; align-items: center; gap: 7px 16px; flex-wrap: wrap; }
-.table-context { font-size: 1.04rem; font-weight: 720; }
-.table-note { margin-top: 7px; }
-.table-scroll { margin-top: 11px; overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+.band { background: var(--white); border-block: 1px solid var(--line); }
+.table-heading { margin-top: 14px; }
+#table-context { font-weight: 600; }
+.table-note { font-size: .9rem; color: var(--muted); margin-top: 7px; }
+.table-note:empty { display: none; }
+.table-scroll { margin-top: 14px; overflow: auto; max-height: 78vh; }
+table { width: 100%; border-spacing: 0; text-align: left; font-variant-numeric: tabular-nums; }
 thead { color: var(--muted); }
+.table-scroll thead { position: sticky; top: 0; z-index: 2; }
+.table-scroll thead th { background: var(--paper); }
+.table-scroll th[scope="row"], .table-scroll th[rowspan] { position: sticky; left: 0; z-index: 1; }
+.table-scroll thead tr:first-child th:first-child { position: sticky; left: 0; z-index: 1; }
+.table-scroll th[scope="row"] { background: var(--white); }
+th, td { padding: 9px 10px; }
+th { font-size: .875rem; font-weight: 600; }
+td { white-space: nowrap; font-size: .9rem; }
+tbody tr > * { border-top: 1px solid var(--line); }
+td, thead th:not(:first-child), thead tr + tr th { text-align: right; }
 thead th[scope="colgroup"] { text-align: center; }
-tr + tr, tbody tr:first-child { border-top: 1px solid var(--line); }
-th, td { padding: 9px 12px; }
-th { font-size: .9rem; font-weight: 670; }
-td { white-space: nowrap; font-size: .93rem; }
-td, thead th:not(:first-child) { text-align: right; }
-td.lqr, thead th.lqr { background: var(--highlight); }
+.paired tbody th { min-width: 175px; }
+.paired th[scope="colgroup"]:not(:last-child), .paired tr > .lqr:not(:last-child) { border-right: 1px solid var(--line); }
+.paired td { vertical-align: top; }
+.paired tr > .lqr { background: var(--highlight); }
 td.worse { color: var(--worse); font-weight: 650; }
-.ci { display: block; position: relative; min-width: 100%; height: 11px; margin: 3px 0 0; color: var(--accent); background: linear-gradient(var(--line),var(--line)) left center/100% 1px no-repeat; }
+.ci { display: block; position: relative; height: 11px; margin: 3px 0 0; color: var(--accent); }
+.ci::before { content: ""; position: absolute; inset: 50% 0 auto; border-top: 1px solid var(--line); }
 .ci-range, .ci-dot { position: absolute; top: 50%; transform: translateY(-50%); background: currentColor; }
 .ci-range { height: 2px; left: var(--start); width: var(--extent); }
 .ci-dot { width: 6px; height: 6px; left: var(--mean); transform: translate(-50%,-50%); border-radius: 50%; }
 .worse-count { display: block; color: var(--worse); font-size: .8rem; }
-.review-studies { display: grid; grid-template-columns: minmax(0, 1fr); gap: 15px; margin-top: 28px; }
-.review-studies h2 { font-size: clamp(1.28rem, 2.5vw, 1.7rem); }
-.review-studies .plot { margin-top: 12px; }
-.trade-controls { display: flex; flex-wrap: wrap; gap: 7px 15px; margin-top: 12px; }
-.trade-controls label { display: grid; gap: 4px; color: var(--muted); font-size: .85rem; }
-#tradeoff { height: 254px; }
-.validation { margin-top: 33px; display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 1.75fr); gap: clamp(18px, 4vw, 49px); align-items: center; }
-.validation-values { display: flex; flex-wrap: wrap; gap: 14px 22px; margin-top: 17px; }
-.validation-values div { display: grid; border-left: 2px solid #5f9d96; padding-left: 12px; }
-.validation-values strong { font-size: 1.5rem; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
-.validation-values span { color: var(--muted); font-size: .84rem; }
-.observation { margin-top: 30px; }
-.observation p { margin-top: 7px; color: var(--muted); }
-.observation-plot { margin-top: 12px; }
+.review-studies article, .validation, .observation { margin-top: 30px; padding-top: 27px; border-top: 1px solid var(--line); }
+.trade-controls { display: flex; flex-wrap: wrap; gap: 9px 18px; margin-top: 16px; }
+.trade-controls label { display: grid; gap: 4px; }
+.validation { display: grid; grid-template-columns: minmax(330px, 1fr) minmax(0, 1.75fr); gap: clamp(18px, 4vw, 49px); align-items: center; }
+.validation-copy table { margin-top: 15px; }
+.validation-copy th, .validation-copy td { padding: 8px 4px; }
+.validation-copy p, .observation p { margin-top: 9px; color: var(--muted); }
 .method { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(25px, 5vw, 58px); }
 .method dl, .method ul { margin-top: 15px; }
 .method dl div { margin-bottom: 11px; }
-.method dt { font-weight: 720; }
+.method dt { font-weight: 650; }
 .method dd, .method li { color: var(--muted); }
 .method ul { padding-left: 20px; }
 .method li + li { margin-top: 7px; }
-.error { padding: 10px 14px; margin-bottom: 14px; border-left: 3px solid #ab4620; background: #fff2e7; color: #803a1f; }
-footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-size: .88rem; }
-.footer-inner { justify-content: flex-start; flex-wrap: wrap; }
-.footer-inner a { text-underline-offset: 3px; }
+footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-size: .875rem; }
+.footer-inner { justify-content: flex-start; }
 
-@media (max-width: 860px) {
-  .wrap { width: calc(100% - 44px); }
-  .explorer { grid-template-columns: minmax(0, 1fr); }
-  .controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 20px; }
-  .controls .condition, .settings { margin: 0; }
-  .settings { border-top: 0; border-bottom: 0; padding-block: 0; }
-  #trace-method { grid-column: 1 / -1; }
-  .validation { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 1050px) {
+  .controls, .controls:has(#altitude-control[hidden]) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .controls > :first-child, .controls:not(:has(#altitude-control[hidden])) .condition { grid-column: span 2; }
+  .controls:has(#altitude-control[hidden]) > :first-child { grid-column: span 1; }
+  .controls:has(#altitude-control[hidden]) { grid-template-columns: 1.5fr .7fr 1fr 1fr; }
+  .paired th[scope="colgroup"] { text-align: left; }
+  .paired th[scope="colgroup"] span { position: sticky; left: 182px; }
 }
-@media (max-width: 575px) {
-  .wrap { width: calc(100% - 28px); }
-  .hero-grid, .method, .controls, .reading-guide { grid-template-columns: minmax(0, 1fr); }
-  .hero-result { max-width: 330px; }
-  .hero { padding-block: 34px; }
-  .masthead-inner { min-height: 53px; }
-  nav { gap: 11px; }
-  nav a { font-size: .83rem; }
-  .wordmark { gap: 7px; font-size: 1rem; }
-  .mark { width: 23px; }
-  .controls { gap: 12px; }
-  .plot, .result-panel, .controls { padding: 13px; }
-  canvas { height: 167px; }
-  #accel, #accel-karman, #wing { height: 190px; }
-  #psd, #measured-psd { height: 205px; }
-  #tradeoff { height: 220px; }
+@media (max-width: 880px) {
+  .study-summary, .validation { grid-template-columns: minmax(0, 1fr); }
+  .validation { gap: 4px; }
+  .study-summary { gap: 8px; }
+  .settings { gap: 4px 14px; }
+}
+@media (max-width: 750px) {
+  .controls, .controls:has(#altitude-control[hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 15px; margin-top: 18px; }
+  .controls .condition { grid-column: span 2; }
+  .controls:has(#altitude-control[hidden]) .select-control { grid-column: span 2; }
+  .controls:has(#altitude-control[hidden]) .condition { display: grid; grid-template-columns: 1fr; grid-column: span 1; }
+  .method { grid-template-columns: 1fr; }
+  .study-summary { padding: 12px 10px; }
+  .outcomes th, .outcomes td { padding: 4px 2px; font-size: .8rem; }
+  #hero-value { font-size: 2rem; }
+  .lede { font-size: .93rem; }
+  .plot-controls, .plot-dark { padding: 12px; }
+  .chart-pair { grid-template-columns: minmax(0, 1fr); }
+  canvas { height: 174px; }
+  #accel, #accel-karman, #wing { height: 192px; }
+  #psd, #measured-psd, #tradeoff { height: 228px; }
+  .paired tbody th { min-width: 115px; }
+  .paired th[scope="colgroup"] span { left: 124px; }
+  #ablation-table th { min-width: 115px; }
+  #ablation-table td:nth-child(2) { max-width: 130px; white-space: normal; }
   th, td { padding: 7px 9px; }
+  .table-scroll th[scope="row"] { max-width: 130px; }
+  .table-scroll th, .table-scroll td { font-size: .85rem; }
+  .table-scroll th[scope="row"], .table-scroll thead tr:first-child th:first-child { border-right: 1px solid var(--line); }
+  .trade-controls label { flex: 1 1 162px; min-width: 0; }
+  .trade-controls select { width: 100%; }
+}
+@media (max-width: 350px) {
+  .study-heading a { font-size: .85rem; }
+  .study-heading nav { gap: 9px; }
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -229,7 +240,7 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
     --ink: #eff5fb;
     --muted: #bdccda;
     --line: #42576d;
-    --band: #132131;
+    --field: #879bac;
     --highlight: #203b3e;
     --worse: #ffb796;
     --accent: #8ce6cf;
@@ -243,59 +254,84 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
     --karman-estimated: #f2a9c4;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-}
 
 </style>
-  
-  
+  <style>
+/* Shared masthead for the offline collection and the standalone pages. */
+.skip {
+  position: absolute; z-index: 10; left: 1rem; top: 0;
+  transform: translateY(-120%); padding: 10px 14px;
+  color: #0b2030; background: #7bf0ca;
+}
+.skip:focus { transform: none }
+.mast {
+  margin: 0; padding: 0; background: #0b2030; color: #fff;
+  border-bottom: 1px solid #2c4452;
+  font: 500 15px/1.4 "Segoe UI", Arial, sans-serif;
+}
+.mast nav {
+  width: min(var(--page-width, 1190px), 92%); margin: 0 auto;
+  display: flex; align-items: stretch; gap: clamp(18px, 2.5vw, 36px);
+}
+.mast a {
+  display: flex; align-items: center; min-height: 60px; color: #d9e6ed;
+  text-decoration: none; border: 0;
+}
+.mast a[aria-current] { color: #7bf0ca; box-shadow: inset 0 -3px }
+.mast a:hover { text-decoration: underline; text-underline-offset: 4px }
+.mast a:focus-visible { outline: 3px solid #ffbc68; outline-offset: -2px }
+.mast .wordmark { font-size: 23px; letter-spacing: -.04em; font-weight: 700; color: white; margin-right: auto; gap: 9px }
+.mast .short-name { display: none }
+@media (max-width: 800px) {
+  .mast nav { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0 }
+  .mast a { min-height: 42px; font-size: 14px }
+  .mast .wordmark { grid-column: 1 / 4; padding-top: 4px; font-size: 21px }
+  .mast .library-link { grid-area: 1 / 4; justify-self: end }
+}
+@media (max-width: 510px) {
+  .mast .long-name { display: none }
+  .mast .short-name { display: inline }
+}
+@media print { .mast, .skip { display: none } }
+
+</style>
+  <script>
+    window.addEventListener('load', () => {
+      const status = document.getElementById('data-status');
+      if (!status.hidden) status.textContent = 'The study could not start. Restore the study files and reload this page.';
+    });
+  </script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="masthead">
-    <div class="wrap masthead-inner">
-      <a class="wordmark" href="index.html" aria-label="GustLab home"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>GustLab</a>
-      <nav aria-label="Page sections"><a href="#experiment">Simulation</a><a href="#evidence">Evidence</a><a href="index.html#compare">Flight map</a></nav>
-    </div>
+  <header class="mast">
+    <nav aria-label="GustLab">
+      <a class="wordmark" href="index.html"><svg width="33" height="26" viewBox="0 0 35 28" aria-hidden="true"><path d="M1 16H8L13 5L18 23L23 12H34" stroke="#7bf0ca" fill="none" stroke-width="3" stroke-linejoin="round"/></svg>GustLab</a>
+      <a href="index.html">Flight map</a>
+      <a href="aircraft.html#aircraft">3D replay</a>
+      <a href="study.html" aria-current="page"><span class="long-name">Controller study</span><span class="short-name">Study</span></a>
+      <a href="replay.html"><span class="long-name">Time histories</span><span class="short-name">Traces</span></a>
+      <a class="library-link" href="index.html#library">Library</a>
+    </nav>
   </header>
+  <p id="export-status" role="status"></p>
   <main id="main">
-    <section class="hero">
-      <div class="wrap hero-grid">
-        <div>
-          <h1>Measuring the aircraft’s response to turbulence</h1>
-          <p class="lede">An upward gust changes lift and can pitch the aircraft as well as lift it. Compare acceleration at the center of gravity and at two illustrative cabin locations, alongside the bending load at the wing root.</p>
-        </div>
-        <div class="hero-result" aria-label="Monte Carlo result for the selected condition">
-          <p id="hero-context" class="context">Monte Carlo comparison</p>
-          <p id="hero-value" class="hero-value">—</p>
-          <p id="hero-result" class="hero-caption">CG vertical acceleration RMS versus open loop.</p>
-          <dl id="hero-outcomes" class="hero-outcomes"></dl>
-        </div>
-      </div>
-    </section>
-
-    <section class="section compact wrap" id="read" aria-labelledby="read-heading">
-      <h2 id="read-heading">How to read this page</h2>
-      <div class="reading-guide">
-        <details open><summary>Gust and acceleration charts</summary><p>The gust plots show the simulated air moving up or down in metres per second. The acceleration plots show how strongly the aircraft is pushed up or down relative to steady flight, in metres per second squared. Follow the same colored controller across the panels. Each pair compares one example run per wind model. The two wind models produce different wind streams.</p></details>
-        <details><summary>Wing and spectrum charts</summary><p>Wing root bending estimates the changing moment where one wing meets the fuselage, in kilonewton metres. Farther from zero means a larger change from trim. The <strong>power spectral density (PSD)</strong> chart shows how wind variation is distributed from slow to fast gusts. Compare overlapping lines to judge agreement at each frequency. Both axes use powers of ten. The measured mast chart repeats this comparison for a ground recording, with a separate range and source.</p></details>
-        <details><summary>Cabin and wing load metrics</summary><p><strong>RMS</strong> gives the typical magnitude of a changing signal. Peak gives its largest absolute excursion. The cabin locations are illustrative. Forward and aft acceleration also includes the effect of pitch acceleration about the CG. The <strong>Wk proxy</strong> weights vertical acceleration by frequency. It measures modeled vibration, with no seat or passenger model. Load factor variation reports the change from level trim in units of g.</p></details>
-        <details><summary>Controller effort and uncertainty</summary><p>Elevator RMS and peak give typical and largest surface movement in degrees. Peak slew is its maximum rate in degrees per second. Reduction pairs each controller with open loop using the same gust. Negative reduction indicates a worse outcome. The ± values and whiskers show spread across gust records measured as one sample standard deviation. They do not quantify uncertainty on a real aircraft.</p></details>
-      </div>
-    </section>
     <section class="section wrap" id="experiment">
-      <div class="section-intro">
-        <h2>Change the flight condition</h2>
-        <p>Choose a flight condition and compare how the same controller responds within each simulated gust stream.</p>
+      <div class="study-heading">
+        <h1>Controller study</h1>
+        <nav aria-label="Study sections" id="study-links" hidden>
+          <a href="#evidence">Results</a><a href="#review-studies" id="review-link" hidden>Design tests</a><a href="#validation">Spectra</a><a href="#method">Methods</a>
+        </nav>
       </div>
+      <p class="lede">Compare cabin acceleration, wing loads and elevator motion in the same simulated gusts. The aircraft model has no flight validation.</p>
+      <p id="data-status" role="status">Loading the simulation records…</p>
       <p id="data-error" class="error" role="alert" hidden></p>
-      <noscript><p class="error">Enable JavaScript to use the local plots and results table.</p></noscript>
-      <div class="explorer">
-        <aside class="controls" aria-label="Flight condition controls">
-          <div class="select-control"><label for="scenario">Scenario</label><select id="scenario"><option value="grid">Explore the sweep grid</option></select></div>
+      <noscript><style>#data-status { display: none }</style><p class="error">Enable JavaScript to view the charts and tables. <a href="#method">Read the methods</a></p></noscript>
+      <div id="explorer" hidden>
+        <div class="controls" role="group" aria-label="Flight condition">
+          <div class="select-control"><label for="scenario">Scenario</label><select id="scenario"><option value="grid">Custom flight condition</option></select></div>
           <div class="select-control" id="altitude-control" hidden><label for="flight-altitude">Altitude</label><select id="flight-altitude"></select></div>
-          <div class="select-control"><label for="airframe">Wing response</label><select id="airframe"><option value="rigid">Rigid wing</option><option value="flexible">Flexible wing</option></select></div>
+          <div class="select-control"><label for="airframe">Wing</label><select id="airframe"><option value="rigid">Rigid</option><option value="flexible">Flexible</option></select></div>
           <div class="condition">
             <label for="speed">True airspeed</label>
             <output for="speed" id="speed-value">—</output>
@@ -303,20 +339,35 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
             <div class="endpoints" aria-hidden="true"><span id="speed-min"></span><span id="speed-max"></span></div>
           </div>
           <div class="condition">
-            <label for="intensity">Vertical gust intensity</label>
+            <label for="intensity">Gust intensity</label>
             <output for="intensity" id="intensity-value">—</output>
             <input id="intensity" type="range" step="0.05" aria-describedby="trace-method">
-            <div class="endpoints" aria-hidden="true"><span>Light</span><span>Severe</span></div>
+            <div class="endpoints" aria-hidden="true"><span id="intensity-min"></span><span id="intensity-max"></span></div>
           </div>
-          <p class="control-help">σw is the standard deviation of vertical gust velocity. Severity labels are illustrative.</p>
-          <dl class="settings">
+        </div>
+        <dl class="settings">
             <div><dt>Altitude</dt><dd id="altitude">—</dd></div>
             <div><dt>Example seed</dt><dd id="seed">—</dd></div>
             <div id="pressure-setting" hidden><dt>Dynamic pressure</dt><dd id="dynamic-pressure">—</dd></div>
             <div id="frequency-setting" hidden><dt>Short-period frequency</dt><dd id="short-period-frequency">—</dd></div>
-          </dl>
-          <p class="control-help" id="trace-method">The browser interpolates between precomputed Python traces. It shows a stored trace at each exact grid point.</p>
-        </aside>
+        </dl>
+        <div class="study-summary">
+          <div>
+            <h2 id="hero-context"></h2>
+            <p><strong id="hero-value"></strong> <span id="hero-result"></span></p>
+          </div>
+          <table aria-labelledby="hero-context" class="outcomes">
+            <thead><tr><th scope="col">Location</th><th scope="col">RMS</th><th scope="col">Peak</th><th scope="col">Wk RMS</th><th scope="col">Unit</th></tr></thead>
+            <tbody id="hero-outcomes"></tbody>
+          </table>
+        </div>
+        <details class="reading-guide" id="read">
+          <summary>How to read the results</summary>
+          <p id="trace-method"></p>
+          <p><strong>Gust intensity (σw)</strong> is the standard deviation of vertical wind speed. The severity labels are illustrative. Each spectrum produces its own wind history. Controllers share that history within the same spectrum.</p>
+          <p><strong>Root mean square (RMS)</strong> describes a signal’s typical magnitude. Peak is its largest absolute value. <strong>Wk</strong> weights vertical acceleration by frequency to estimate vibration. The model omits the seat and passenger.</p>
+          <p><strong>CG</strong> is the center of gravity. Pitch changes the acceleration at each cabin location. The wing chart shows the change in bending moment at the root of one wing relative to trim. Load factor variation is the change from level flight in units of g. Elevator slew measures how fast the surface moves.</p>
+        </details>
         <div class="plot-stack">
           <div class="chart-pair" role="group" aria-label="Example vertical gust comparisons">
             <figure class="plot plot-dark">
@@ -329,13 +380,14 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
             </figure>
           </div>
           <div class="plot-controls">
-            <h3>Vertical acceleration at the center of gravity</h3>
-            <div class="trace-options" aria-label="Acceleration traces">
+            <h2>Vertical acceleration at the center of gravity</h2>
+            <div class="trace-options" role="group" aria-label="Acceleration traces">
               <label><input type="checkbox" id="show-open" checked><span class="swatch open"></span>Open loop</label>
               <label><input type="checkbox" id="show-pd" checked><span class="swatch pd"></span>Baseline PD</label>
               <label id="tuned-trace" hidden><input type="checkbox" id="show-tuned_pd" checked><span class="swatch tuned-pd"></span>Tuned PD</label>
               <label><input type="checkbox" id="show-lqr" checked><span class="swatch lqr"></span><span id="lqr-trace-label">LQR</span></label>
             </div>
+            <p id="no-traces" role="status" hidden>Select a controller to plot acceleration and export the chart.</p>
           </div>
           <div class="chart-pair" role="group" aria-label="Example acceleration comparisons">
             <figure class="plot plot-dark">
@@ -354,7 +406,7 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
               <select id="wing-model"><option value="dryden">Dryden</option><option value="von_karman">von Kármán (Dryden scale)</option></select>
               <span><i class="swatch open"></i> Open loop</span>
               <span><i class="swatch lqr"></i> <span id="lqr-wing-label">LQR</span></span>
-              <span>Dashed: rigid reference</span>
+              <span>Dashed for rigid, solid for flexible</span>
             </div>
             <canvas id="wing" role="img" aria-label="Incremental wing root moment for rigid and flexible wings"></canvas>
           </figure>
@@ -362,16 +414,14 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
       </div>
     </section>
 
-    <section class="band" id="evidence">
+    <section class="band" id="evidence" hidden>
       <div class="wrap section evidence">
-        <div class="section-intro">
-          <h2>What changes across many gusts?</h2>
-          <p>Within each gust model, every controller sees the same history for a given seed. The second model uses the von Kármán spectral shape at the Dryden scale length.</p>
-        </div>
+        <div class="study-heading"><h2>Paired results</h2><a href="#experiment">Change flight condition</a></div>
         <div class="result-panel">
-          <div class="table-heading"><p class="table-context" id="table-context" aria-live="polite">Loading Monte Carlo results…</p><button id="csv" type="button" class="subtle-button">Download results CSV</button></div>
+          <div class="table-heading"><p id="table-context" aria-live="polite"></p><button id="csv" type="button">Download results CSV</button></div>
+          <p class="table-note">Each dot marks a mean. Whiskers and ± values show one sample standard deviation across gusts. The count below a value shows how often it exceeded open loop. A negative reduction means an increase.</p>
           <p class="table-note" id="table-note"></p>
-          <div class="table-scroll" role="region" aria-labelledby="table-context" tabindex="0">
+          <div class="table-scroll paired" role="region" aria-labelledby="table-context" tabindex="0">
             <table>
               <thead><tr><th scope="col">Metric</th></tr></thead>
               <tbody id="results-table"></tbody>
@@ -379,8 +429,14 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
           </div>
           <p class="table-note" id="seat-positions"></p>
           <p class="table-note" id="controller-comparison" hidden></p>
-          <p class="table-note" id="distinct-counts" hidden></p>
-          <p class="table-note">Whiskers span mean ± one sample standard deviation across gust records. Dots mark means. Counts show where a controller was worse than open loop at the stated intensity. Intensities share the same gust records and do not add independent comparisons. Total load factor RMS includes the 1 g baseline and is available in the CSV.</p>
+          <p class="table-note">The CSV includes both wing models where available. It lists the intensity used for each metric, including total load factor RMS with the 1 g baseline.</p>
+          <details id="distinct-counts" hidden>
+            <summary>Cases worse than open loop across all flight conditions</summary>
+            <p id="worsening-note" class="table-note"></p>
+            <div class="table-scroll" role="region" aria-labelledby="worsening-note" tabindex="0">
+              <table><thead id="worsening-head"></thead><tbody id="worsening-table"></tbody></table>
+            </div>
+          </details>
         </div>
 
         <section id="review-studies" class="review-studies" aria-label="Controller review studies" hidden>
@@ -392,7 +448,7 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
             </div>
           </article>
           <article id="pareto-study" class="result-panel" hidden>
-            <h2>Cabin acceleration, wing load and elevator tradeoffs</h2>
+            <h2>Wing load and cabin acceleration</h2>
             <p class="table-note" id="pareto-note"></p>
             <div class="trade-controls">
               <label for="trade-airframe">Wing response <select id="trade-airframe"><option value="rigid">Rigid wing</option><option value="flexible">Flexible wing</option></select></label>
@@ -400,16 +456,20 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
               <label for="trade-y">Vertical axis <select id="trade-y"></select></label>
             </div>
             <figure class="plot plot-light">
-              <figcaption><strong>Wing-load penalty sweep</strong><button type="button" class="plot-download" data-png="tradeoff" aria-label="Download tradeoff chart as PNG">PNG</button></figcaption>
+              <figcaption><strong>Wing-load penalty sweep</strong><button type="button" id="trade-download" class="plot-download" data-png="tradeoff" aria-label="Download tradeoff chart as PNG">PNG</button></figcaption>
+              <p id="trade-empty" role="status" hidden>These metrics have no paired results for this wing. Choose another axis or wing.</p>
               <canvas id="tradeoff" role="img" aria-label="Comparison of controller cost weights"></canvas>
             </figure>
+            <details><summary>All penalty weights and metrics</summary>
             <div class="table-scroll" role="region" aria-label="All wing-load penalty results" tabindex="0">
               <table><thead id="pareto-head"></thead><tbody id="pareto-table"></tbody></table>
             </div>
+            </details>
           </article>
           <article id="ablation-study" class="result-panel" hidden>
-            <h2>How much does the gust sensor add?</h2>
+            <h2>Gust sensor preview</h2>
             <p class="table-note" id="ablation-note"></p>
+            <details id="sensor-assumptions" hidden><summary>Sensor assumptions</summary><p id="sensor-method" class="table-note"></p></details>
             <div class="trade-controls">
               <label for="ablation-airframe">Wing response <select id="ablation-airframe"><option value="rigid">Rigid wing</option><option value="flexible">Flexible wing</option></select></label>
               <label for="ablation-location">Location <select id="ablation-location"><option value="cg">Center of gravity</option><option value="nose">Nose</option><option value="aft">Aft</option><option value="wing_root">Wing root</option></select></label>
@@ -420,16 +480,18 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
           </article>
         </section>
 
-        <div class="validation">
+        <div class="validation" id="validation">
           <div class="validation-copy">
-            <h2>Does the gust model match theory?</h2>
-            <p>Compare the spectrum estimated from the generated gusts with the theoretical curve. This checks the simulated wind generator at a fixed reference condition.</p>
-            <div class="validation-values">
-              <div><strong id="psd-error">—</strong><span>Dryden RMS PSD error</span></div>
-              <div id="karman-validation" hidden><strong id="karman-error">—</strong><span>von Kármán RMS PSD error</span></div>
-              <div><strong id="variance">—</strong><span>Variance ÷ expected variance</span></div>
-            </div>
-            <p class="table-note" id="psd-band">Error is computed over the validation band.</p>
+            <h2>Simulated wind and theory</h2>
+            <p>Power spectral density (PSD) shows how gust energy varies with frequency. Both axes use a logarithmic scale.</p>
+            <table aria-label="Simulated wind compared with theory">
+              <thead><tr><th scope="col">Spectrum</th><th scope="col">RMS error</th><th scope="col">Variance ratio</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Dryden</th><td id="psd-error"></td><td id="variance"></td></tr>
+                <tr id="karman-validation" hidden><th scope="row">von Kármán</th><td id="karman-error"></td><td id="karman-variance"></td></tr>
+              </tbody>
+            </table>
+            <p class="table-note" id="psd-band"></p>
           </div>
           <figure class="plot plot-light">
             <figcaption><strong>Vertical gust spectrum</strong><button type="button" class="plot-download" data-png="psd" aria-label="Download gust spectrum chart as PNG">PNG</button></figcaption>
@@ -439,11 +501,11 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
               <span><i class="swatch karman"></i>von Kármán theory (Dryden scale)</span>
               <span id="karman-legend" hidden><i class="swatch karman-estimated"></i>Estimated von Kármán</span>
             </div>
-            <canvas id="psd" role="img" aria-label="Measured Dryden and theoretical Dryden and von Kármán power spectral density against frequency"></canvas>
+            <canvas id="psd" role="img" aria-label="Simulated and theoretical vertical wind spectra" aria-describedby="psd-band"></canvas>
           </figure>
         </div>
         <section class="observation" id="observation" hidden aria-labelledby="observation-heading">
-          <h2 id="observation-heading">Compare with measured wind</h2>
+          <h2 id="observation-heading">Measured wind at Nafingalm</h2>
           <p id="observation-note"></p>
           <p id="observation-results" class="table-note"></p>
           <p id="observation-limitation" class="table-note"></p>
@@ -454,40 +516,39 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
               <span><i class="swatch theoretical"></i>Dryden theory</span>
               <span><i class="swatch karman"></i>von Kármán theory</span>
             </div>
-            <canvas id="measured-psd" role="img" aria-label="Measured mast spectrum and both theoretical spectra against frequency"></canvas>
+            <canvas id="measured-psd" role="img" aria-label="Measured mast spectrum and both theoretical spectra against frequency" aria-describedby="observation-results"></canvas>
           </figure>
           <p id="observation-source"></p>
-          <p class="table-note">The comparison uses a 30-minute excerpt from Almut Dorothee Alexa and Norman Wildmann (2026), <a href="https://doi.org/10.5281/zenodo.20070499">TEAMx-PC22, Eddy covariance station data from Nafingalm, version 1</a>, licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. GustLab used the first contiguous 18,000 finite wind observations on 20 June 2022 at their original 10 Hz rate to calculate the displayed spectra and statistics.</p>
+          <p class="table-note" id="attribution" hidden>Almut Dorothee Alexa and Norman Wildmann (2026), <cite>TEAMx-PC22, Eddy covariance station data from Nafingalm</cite>, version 1, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. GustLab extracted the first 18,000 consecutive finite measurements from 20 June 2022 at their original 10 Hz rate to compute these spectra.</p>
         </section>
       </div>
     </section>
 
     <section class="section wrap method" id="method">
       <div>
-        <h2>How the comparison works</h2>
+        <h2>Elevator controllers</h2>
         <dl>
           <div><dt>Open loop</dt><dd>The elevator stays at trim while the generic transport responds to the gust.</dd></div>
-          <div><dt>Baseline PD</dt><dd>Uses the original gains to command the elevator from the modeled pitch states.</dd></div>
-          <div id="tuned-method" hidden><dt>Tuned PD</dt><dd>Uses the same tuning objective as LQR. The tuning and evaluation gust records use separate seeds.</dd></div>
-          <div><dt id="lqr-method-label">LQR</dt><dd>Balances response and elevator effort. The sensor study changes only the gust input for the specified controller. Each controller has the same elevator travel and rate limits.</dd></div>
+          <div><dt>Baseline PD</dt><dd>The proportional–derivative (PD) controller uses fixed gains for angle of attack and pitch rate.</dd></div>
+          <div id="tuned-method" hidden><dt>Tuned PD</dt><dd>We chose the gains using the same objective as LQR, then tested on separate gust records.</dd></div>
+          <div><dt id="lqr-method-label">LQR</dt><dd>The linear quadratic regulator (LQR) balances acceleration against elevator effort. All controllers share the same elevator travel and rate limits.</dd></div>
         </dl>
       </div>
       <div>
         <h2>Limitations</h2>
         <ul>
-          <li>The generic aircraft models small longitudinal changes near trim. Each run holds the reference airspeed and altitude fixed. Strong simulated gusts can push it beyond that approximation.</li>
-          <li>The flexible option adds one illustrative symmetric bending mode with one-way coupling. Wing motion alters the estimated lift and root load. The controller still uses rigid-body states. The model omits stall, torsion and lateral motion.</li>
-          <li>The approach preset retains the same generic coefficients and omits flap, landing gear, glide path and ground effects.</li>
-          <li>Lower density at a higher altitude reduces dynamic pressure at fixed true airspeed. The aerodynamic forces and moments are smaller and the short-period mode slows. A gain chosen for one condition need not have the same effect at another.</li>
-          <li>The gust sensor model assumes a frozen flow field during the preview interval. Its geometry, lag, delay and noise are illustrative.</li>
-          <li>Cabin projections add longitudinal position times pitch acceleration to the CG acceleration. They omit seat materials, local vibration and passenger variation.</li>
-          <li>The simulation was checked against its mathematical assumptions. Aircraft and passenger measurements would be needed to validate its predictions.</li>
+          <li>The model assumes small changes near trim at fixed airspeed and altitude. Strong gusts can exceed that range. It omits stall, torsion and lateral motion.</li>
+          <li>One symmetric bending mode changes the estimated lift and root load. The controller still uses rigid-body states.</li>
+          <li>The approach preset omits flap, landing gear, glide path and ground effects.</li>
+          <li>At the same airspeed, lower air density at altitude reduces dynamic pressure and slows the short-period mode. Controller performance can change with altitude.</li>
+          <li>The sensor assumes a frozen wind field during preview. Sensor dimensions, lag, delay and noise are illustrative.</li>
+          <li>Cabin acceleration includes pitch acceleration times distance from the center of gravity. No aircraft or passenger measurements validate these predictions.</li>
         </ul>
       </div>
     </section>
   </main>
   <footer>
-    <div class="wrap footer-inner"><span>GustLab · Offline simulation explorer</span><span id="generated-at" hidden></span>
+    <div class="wrap footer-inner"><a href="#experiment">Flight condition</a><span id="generated-at" hidden></span>
       <a href="https://www.mathworks.com/help/aeroblks/drydenwindturbulencemodelcontinuous.html">Dryden model</a>
       <a href="https://ntrs.nasa.gov/api/citations/20140011926/downloads/20140011926.pdf">von Kármán spectrum</a>
     </div>
@@ -503,6 +564,9 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
     return { start: scale * (mean - sd - low), width: 2 * sd * scale, mean: scale * (mean - low) };
   }
 
+  // These metrics stay at the simulated intensity when scaling linear amplitudes.
+  const atReference = metric => metric.endsWith("improvement") || metric === "rms_load" || metric.endsWith("clipped_samples");
+
   function caseAtIntensity(entry, sigma) {
     const percentage_sigma_mps = entry.sigma_mps;
     if (sigma === percentage_sigma_mps) return { ...entry, percentage_sigma_mps };
@@ -516,11 +580,11 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
     }
 
     const scale = variant.scale;
+    if (!Number.isFinite(scale) || scale <= 0) throw new Error("Invalid gust intensity scale.");
     const scaleStats = stats => stats && Object.fromEntries(
       Object.entries(stats).map(([mode, scores]) => [mode, Object.fromEntries(
         Object.entries(scores).map(([metric, score]) => {
-          if (metric.endsWith("improvement") || metric === "improvement" || metric === "rms_load"
-              || metric.endsWith("clipped_samples")) return [metric, score];
+          if (atReference(metric)) return [metric, score];
           const origin = ["minimum_load", "maximum_load"].includes(metric) ? 1 : 0;
           return [metric, { ...score, mean: origin + (score.mean - origin) * scale, sd: score.sd * scale }];
         }),
@@ -546,7 +610,7 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
       for (const [airframe, stats] of [["rigid", e.stats], ["flexible", e.flex_stats]]) {
         for (const [controller, scores] of Object.entries(stats || {})) {
           for (const [metric, result] of Object.entries(scores)) {
-            const reference = metric.endsWith("improvement") || metric === "rms_load" || metric.endsWith("clipped_samples");
+            const reference = atReference(metric);
             const sigma = reference ? e.percentage_sigma_mps ?? e.sigma_mps : e.sigma_mps;
             const unit = units[metric] ?? (metric.startsWith("seat_") ? reference ? "%" : "m/s^2" : "");
             rows.push([e.model, e.scenario_id, e.altitude_m, e.speed_mps, sigma,
@@ -569,11 +633,11 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
 
   const byId = id => document.getElementById(id);
   const data = window.GUSTLAB_DATA;
-  const modes = data?.config.modes || ["open", "pd", "lqr"];
-  const reviewed = !!data?.config.altitudes_m;
+  const modes = data?.config?.modes || ["open", "pd", "lqr"];
+  const reviewed = !!data?.config?.altitudes_m;
   const windModels = ["dryden", "von_karman"];
   const windLabels = { dryden: "Dryden", von_karman: reviewed ? "von Kármán (Dryden scale)" : "von Kármán" };
-  const modeLabels = { open: "Open loop", pd: "Baseline PD", tuned_pd: "Tuned PD", lqr: data?.config.lqr_label || "LQR" };
+  const modeLabels = { open: "Open loop", pd: "Baseline PD", tuned_pd: "Tuned PD", lqr: data?.config?.lqr_label || "LQR" };
   const plots = {
     dryden: { gust: "gust", accel: "accel" },
     von_karman: { gust: "gust-karman", accel: "accel-karman" },
@@ -600,19 +664,18 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
     ["wing_peak", "Peak wing root moment (kN·m)", 2],
   ];
   const dark = { grid: "#3c5266", axis: "#c3d2df", zero: "#8699ae", band: "" };
-  const colors = {
-    gust: "#9ad7ff", open: "#bacada", pd: "#ffc783", tuned_pd: "#e2bcff", lqr: "#76e6cd",
-  };
+  const colors = { gust: "#a9daff", open: "#ffbe71", pd: "#becce1", tuned_pd: "#7bf0ca", lqr: "#f5b2dc" };
+  const dashes = { open: [8, 4], pd: [2, 3], tuned_pd: [], lqr: [8, 3, 2, 3] };
 
-  function reportError(message) {
-    byId("data-error").textContent = message;
+  function reportError(error) {
+    if (error) console.error(error);
+    byId("data-error").textContent = data
+      ? "The study could not load this selection. Check that results.js is complete and matches this page, then reload."
+      : "The study could not find results.js. Keep it beside this page and reload.";
     byId("data-error").hidden = false;
-    byId("speed").disabled = true;
-    byId("intensity").disabled = true;
-    byId("scenario").disabled = true;
-    byId("airframe").disabled = true;
-    byId("flight-altitude").disabled = true;
-    byId("table-context").textContent = "Monte Carlo data unavailable";
+    for (const id of ["data-status", "explorer", "evidence", "study-links"]) byId(id).hidden = true;
+    byId("csv").disabled = true;
+    for (const button of document.querySelectorAll("[data-png]")) button.disabled = true;
   }
 
   function convention(value, digits = 0) {
@@ -649,7 +712,8 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
   function canvasContext(canvas) {
     const { width, height } = canvas.getBoundingClientRect();
     if (width < 100 || height < 80) return null;
-    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    // Keep enough pixels for a 1,000 px PNG even on a standard-density display.
+    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 956 / width), 3);
     const pixelWidth = Math.round(width * dpr);
     const pixelHeight = Math.round(height * dpr);
     if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
@@ -657,7 +721,7 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
       canvas.height = pixelHeight;
     }
     const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
+    if (!ctx) throw new Error("This browser could not create a 2D chart.");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
     return { ctx, width, height };
@@ -726,6 +790,7 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
       ctx.stroke();
     }
     ctx.restore();
+    return { ctx, px, py, top, bottom, left, right };
   }
 
   function roundStep(value) {
@@ -734,7 +799,12 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
   }
 
   function timePlot(canvas, lines, allValues, timeStep, unit) {
-    const end = (allValues[0].length - 1) * timeStep;
+    const end = allValues[0].length * timeStep;
+    const summary = lines.map(({ label, values }) => {
+      const peak = values.reduce((max, value) => Math.max(max, Math.abs(value)), 0);
+      return `${label} peak ${convention(peak, 2)}`;
+    }).join(", ");
+    canvas.setAttribute("aria-label", `${unit}, 0 to ${convention(end, 2)} s. ${summary ? "Displayed samples. " + summary : "No controllers selected."}`);
     const magnitude = allValues.reduce((max, values) => values.reduce((m, value) => Math.max(m, Math.abs(value)), max), .01);
     const step = roundStep(magnitude / 2);
     const ticks = canvas.getBoundingClientRect().width < 420 ? 3 : 6;
@@ -795,8 +865,10 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
     byId("observation").hidden = false;
     const [low, high] = observation.band_hz;
     byId("observation-note").textContent = `${observation.title} · ${observation.height_m} m above ground · ${observation.sample_rate_hz} Hz · ${observation.start_utc} to ${observation.end_utc}. ${observation.method}`;
-    byId("observation-results").textContent = `${observation.segment_count} spectral segments from ${observation.sample_count.toLocaleString("en-US")} samples. Measured σw ${convention(observation.vertical_sigma_mps, 2)} m/s. RMS spectrum mismatch over ${low}–${high} Hz: ${convention(observation.dryden_rms_db, 2)} dB for Dryden and ${convention(observation.karman_rms_db, 2)} dB for von Kármán.`;
+    byId("observation-results").textContent = `${observation.segment_count} spectral segments from ${observation.sample_count.toLocaleString("en-US")} samples. Measured σw ${convention(observation.vertical_sigma_mps, 2)} m/s. Over ${low}–${high} Hz, the RMS error was ${convention(observation.dryden_rms_db, 2)} dB for Dryden and ${convention(observation.karman_rms_db, 2)} dB for von Kármán.`;
     byId("observation-limitation").textContent = observation.limitation;
+    if (!observation.source_url?.startsWith("https://")) return;
+    byId("attribution").hidden = observation.source_url !== "https://doi.org/10.5281/zenodo.20070499";
     const link = document.createElement("a");
     link.textContent = "DLR dataset and measurement documentation";
     link.href = observation.source_url;
@@ -805,8 +877,11 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
 
   function updateHeroOutcomes(scores, config) {
     const { seat_positions_m: seats } = config;
-    if (![seats?.nose, seats?.cg, seats?.aft].every(Number.isFinite)) return;
     const host = byId("hero-outcomes");
+    if (![seats?.nose, seats?.cg, seats?.aft].every(Number.isFinite)) {
+      host.closest("table").hidden = true;
+      return;
+    }
     host.replaceChildren();
     const number = metric => Number.isFinite(scores[metric]?.mean) ? convention(scores[metric].mean, 2) : "—";
     for (const [label, rms, peak, wk, unit] of [
@@ -815,13 +890,7 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
       [`Aft ${seats.aft >= 0 ? "+" : ""}${seats.aft} m`, "seat_aft_rms", "seat_aft_peak", "seat_aft_comfort", "m/s²"],
       ["Wing root", "wing_rms", "wing_peak", null, "kN·m"],
     ]) {
-      const item = document.createElement("div");
-      const name = document.createElement("dt");
-      const description = document.createElement("dd");
-      name.textContent = label;
-      description.textContent = `${number(rms)} RMS · ${number(peak)} peak${wk ? ` · ${number(wk)} Wk` : ""} ${unit}`;
-      item.append(name, description);
-      host.append(item);
+      host.append(tableRow([label, number(rms), number(peak), number(wk), unit]));
     }
   }
 
@@ -830,20 +899,20 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
     const rowLabel = `${entry.speed_mps} m/s · ${entry.altitude_m.toLocaleString("en-US")} m · ${entry.intensity} (σw ${convention(entry.sigma_mps, 2)} m/s)`;
     const title = `${rowLabel} · ${config.seed_count} paired seeds`;
     byId("table-context").textContent = `${title} · ${airframe} wing`;
-    const intensityNotes = entries.map(item => item.limited
-      ? `${windLabels[item.model]}: σw ${item.sigma_mps} m/s was simulated separately because the elevator limit check did not establish linear scaling.`
-      : `${windLabels[item.model]}: percentage reference σw ${item.percentage_sigma_mps} m/s.`);
-    byId("table-note").textContent = reviewed
-      ? `${intensityNotes.join(" ")} Where limits remain inactive, gust intensity scales absolute amplitudes and leaves percentages unchanged.`
-      : atExactPoint ? "The trace and table use the same condition. The table aggregates all seeds."
-        : "Nearest grid point. The example trace above uses interpolation at the slider settings.";
-    byId("hero-context").textContent = `${windLabels[entry.model]} · ${modeLabels.lqr} · ${airframe} wing · ${entry.speed_mps} m/s · ${entry.altitude_m.toLocaleString("en-US")} m · σw ${entry.sigma_mps} m/s · ${config.seed_count} paired seeds`;
+    const scaledModels = entries.filter(item => item.scaled).map(item => windLabels[item.model]);
+    const rerun = entries.filter(item => item.limited).map(item => windLabels[item.model]);
+    byId("table-note").textContent = [
+      !atExactPoint && "The table uses the nearest grid point. The example traces interpolate between points.",
+      scaledModels.length && `For ${scaledModels.join(" and ")}, amplitudes scale from σw ${config.canonical_sigma_mps ?? 1.5} m/s. Percentages stay the same because the elevator stays within its limits.`,
+      rerun.length && `The elevator limit check required a separate simulation for ${rerun.join(" and ")}.`,
+    ].filter(Boolean).join(" ");
+    byId("hero-context").textContent = `${windLabels[entry.model]} · ${modeLabels.lqr} · ${airframe} wing · ${entry.speed_mps} m/s · ${entry.altitude_m.toLocaleString("en-US")} m · σw ${entry.sigma_mps} m/s`;
     const statKey = airframe === "flexible" ? "flex_stats" : "stats";
     const { mean: improvement, sd } = entry[statKey].lqr.improvement;
     const effect = Math.abs(improvement) < .05 ? "change in" : improvement > 0 ? "reduction in" : "increase in";
     byId("hero-value").textContent = `${convention(Math.abs(improvement), 1)}%`;
     byId("hero-value").classList.toggle("worse", improvement < 0);
-    byId("hero-result").textContent = `Mean ${effect} CG vertical acceleration RMS versus open loop (± ${convention(sd, 1)} percentage points across gust records).${entry.scaled ? " Absolute results below are scaled to the selected intensity." : ""}`;
+    byId("hero-result").textContent = `Mean ${effect} CG acceleration RMS versus open loop (± ${convention(sd, 1)} percentage points across ${config.seed_count} gusts).${entry.scaled ? " Amplitudes scaled to the selected intensity." : ""}`;
     updateHeroOutcomes(entry[statKey].lqr, config);
     const comparison = byId("controller-comparison");
     comparison.hidden = !modes.includes("tuned_pd");
@@ -853,16 +922,18 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
         const model = windLabels[item.model];
         const pd = convention(values.tuned_pd.improvement.mean, 1);
         const lqr = convention(values.lqr.improvement.mean, 1);
-        return pd === lqr
-          ? `In ${model}, tuned PD and ${modeLabels.lqr} had the same mean CG RMS reduction at the displayed precision (${pd}%).`
-          : `Mean CG RMS reductions in ${model} were ${pd}% for tuned PD and ${lqr}% for ${modeLabels.lqr}.`;
+        return `In ${model}, tuned PD reduced CG RMS by ${pd}% and LQR by ${lqr}%.`;
       }).join(" ");
     }
     const counts = data.review?.worsening?.[airframe];
     byId("distinct-counts").hidden = !counts;
-    if (counts) byId("distinct-counts").textContent = `Across distinct canonical conditions with the ${airframe} wing, the count of worse runs for CG RMS / CG peak / wing-root peak is ${Object.entries(counts).map(([mode, values]) => (
-      `${modeLabels[mode] || mode}: ${values.rms_accel.worse} / ${values.peak_accel.worse} / ${values.wing_peak.worse} out of ${values.rms_accel.pairs}`
-    )).join("; ")}. Each included condition uses one reference intensity.`;
+    if (counts) {
+      byId("worsening-note").textContent = `Counts for the ${airframe} wing at σw ${config.canonical_sigma_mps} m/s. Other intensities reuse the same records.`;
+      studyTable("worsening", ["Controller", "CG RMS", "CG peak", "Wing root peak", "Pairs"],
+        Object.entries(counts).map(([mode, values]) => [
+          modeLabels[mode], values.rms_accel.worse, values.peak_accel.worse, values.wing_peak.worse, values.rms_accel.pairs,
+        ]));
+    }
     const table = byId("results-table");
     table.replaceChildren();
     for (const [key, label, precision] of metrics) {
@@ -910,21 +981,41 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
     }
   }
 
+  let clearNotice;
+  function exportNotice(message, duration = 5000) {
+    const status = byId("export-status");
+    status.textContent = message;
+    clearTimeout(clearNotice);
+    clearNotice = setTimeout(() => { status.textContent = ""; }, duration);
+  }
+
   function download(blob, filename) {
+    if (!blob) {
+      exportNotice("Could not prepare the chart. Refresh the page and try again.");
+      return;
+    }
     const link = document.createElement("a");
-    const url = URL.createObjectURL(blob);
-    link.href = url;
-    link.download = filename;
-    document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    let url;
+    try {
+      url = URL.createObjectURL(blob);
+      link.href = url;
+      link.download = filename;
+      document.body.append(link);
+      link.click();
+      exportNotice(`${filename.endsWith(".csv") ? "CSV" : "PNG"} download requested.`, 2500);
+    } catch (error) {
+      console.error(error);
+      exportNotice("Could not start the download. Check your browser’s download settings.");
+    } finally {
+      link.remove();
+      if (url) setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
   }
 
   function downloadPng(id) {
     const source = byId(id);
     const notes = chartNotes.get(id);
-    if (!notes || !source.width || !source.height) return;
+    if (!notes || !source.width || !source.height) return exportNotice("No chart is available for this selection.");
     const style = getComputedStyle(source.closest("figure"));
     const canvas = document.createElement("canvas");
     const left = 22;
@@ -954,9 +1045,7 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
       ctx.fillText(label, legendX + 27, legendY);
       legendX += ctx.measureText(label).width + 49;
     }
-    canvas.toBlob(blob => {
-      if (blob) download(blob, `gustlab-${id}.png`);
-    }, "image/png");
+    canvas.toBlob(blob => download(blob, `gustlab-${id}.png`), "image/png");
   }
 
   function populateHead(models) {
@@ -972,7 +1061,9 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
       const group = document.createElement("th");
       group.colSpan = modes.length;
       group.scope = "colgroup";
-      group.textContent = windLabels[model];
+      const text = document.createElement("span");
+      text.textContent = windLabels[model];
+      group.append(text);
       groups.append(group);
       for (const mode of modes) {
         const heading = document.createElement("th");
@@ -985,6 +1076,17 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
     head.replaceChildren(groups, columns);
   }
 
+  function tableRow(values) {
+    const row = document.createElement("tr");
+    values.forEach((value, i) => {
+      const cell = document.createElement(i === 0 ? "th" : "td");
+      if (i === 0) cell.scope = "row";
+      cell.textContent = value;
+      row.append(cell);
+    });
+    return row;
+  }
+
   function studyTable(id, headings, rows) {
     const head = document.createElement("tr");
     for (const text of headings) {
@@ -994,18 +1096,7 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
       head.append(th);
     }
     byId(`${id}-head`).replaceChildren(head);
-    const body = byId(`${id}-table`);
-    body.replaceChildren();
-    for (const values of rows) {
-      const row = document.createElement("tr");
-      values.forEach((value, i) => {
-        const cell = document.createElement(i === 0 ? "th" : "td");
-        if (i === 0) cell.scope = "row";
-        cell.textContent = value;
-        row.append(cell);
-      });
-      body.append(row);
-    }
+    byId(`${id}-table`).replaceChildren(...rows.map(tableRow));
   }
 
   const tradeMetrics = {
@@ -1040,7 +1131,14 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
     const canvas = byId("tradeoff");
     const dataPoints = points.map(point => [point[structure]?.[xKey], point[structure]?.[yKey], point])
       .filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
-    if (!dataPoints.length) return;
+    const noPoints = !dataPoints.length;
+    byId("trade-empty").hidden = !noPoints;
+    canvas.hidden = noPoints;
+    byId("trade-download").disabled = noPoints;
+    if (noPoints) {
+      chartNotes.delete("tradeoff");
+      return;
+    }
     const spread = (point, key) => {
       const sd = point.sd?.[structure]?.[key];
       return Number.isFinite(sd) ? sd : 0;
@@ -1064,17 +1162,14 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
     const css = getComputedStyle(document.documentElement);
     const paint = name => css.getPropertyValue(`--${name}`).trim();
     const palette = { grid: paint("grid"), axis: paint("axis"), zero: paint("zero") };
-    drawChart(canvas, {
+    const view = drawChart(canvas, {
       lines: [], palette, x: i => i,
       xTicks: xAxis.ticks, xMin: xAxis.min, xMax: xAxis.max,
       yTicks: yAxis.ticks, yMin: yAxis.min, yMax: yAxis.max,
       axisX: tradeMetrics[xKey], axisY: tradeMetrics[yKey],
     });
-    const ctx = canvas.getContext("2d");
-    const { width, height } = canvas.getBoundingClientRect();
-    if (!ctx || width < 100 || height < 80) return;
-    const toX = x => 48 + (x - xAxis.min) / (xAxis.max - xAxis.min) * (width - 70);
-    const toY = y => height - 36 - (y - yAxis.min) / (yAxis.max - yAxis.min) * (height - 63);
+    if (!view) return;
+    const { ctx, px: toX, py: toY, top, bottom, left, right } = view;
     ctx.strokeStyle = paint("zero");
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -1092,18 +1187,30 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
     ctx.stroke();
     ctx.fillStyle = paint("accent");
     ctx.strokeStyle = paint("accent");
-    ctx.font = "11px Segoe UI, system-ui, sans-serif";
+    ctx.font = "12px Segoe UI, system-ui, sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "bottom";
+    const labels = [];
     for (const [xValue, yValue, point] of dataPoints) {
       const x = toX(xValue), y = toY(yValue);
       ctx.beginPath();
       ctx.arc(x, y, 4, 0, 2 * Math.PI);
       if (structure === "flexible" && point.nondominated) ctx.fill();
       else ctx.stroke();
-      ctx.fillText(`λ ${point.weight}`, x + 5, y - 2);
+      const label = `λ ${point.weight}`;
+      const width = ctx.measureText(label).width;
+      // Try both sides of each point before moving its label further away.
+      const position = [-3, 17, -19, 33, -35, 49].flatMap(dy => [[x + 7, y + dy], [x - width - 7, y + dy]])
+        .find(([u, v]) => u > left && u + width < right && v > top + 11 && v < bottom &&
+          labels.every(([x0, x1, y0]) => u > x1 + 2 || u + width < x0 - 2 || Math.abs(v - y0) >= 15) &&
+          dataPoints.every(([a, b]) => u > toX(a) + 5 || u + width < toX(a) - 5 || v < toY(b) - 5 || v > toY(b) + 17));
+      if (position) {
+        const [u, v] = position;
+        labels.push([u, u + width, v]);
+        ctx.fillText(label, u, v);
+      }
     }
-    canvas.setAttribute("aria-label", `Wing load penalty sweep. Horizontal: ${tradeMetrics[xKey]}. Vertical: ${tradeMetrics[yKey]}.`);
+    canvas.setAttribute("aria-label", `${structure} wing. ${tradeMetrics[xKey]} and ${tradeMetrics[yKey]} by penalty weight. Values follow in the metrics table.`);
     chartNotes.set("tradeoff", {
       title: "Wing-load penalty sweep", condition: `${structure} wing · λ labels show penalty weights${points.some(point => point.sd?.[structure]) ? " · bars: ±1 sample SD" : ""}`, lines: [],
     });
@@ -1112,6 +1219,7 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
   function setupReview({ training, robustness, pareto, ablation, sensor_keep_threshold_points: threshold } = {}) {
     if (!robustness && !pareto?.length && !ablation) return () => {};
     byId("review-studies").hidden = false;
+    byId("review-link").hidden = false;
     const fmt = (value, digits = 2) => Number.isFinite(value) ? convention(value, digits) : "—";
     const name = key => ({
       rms_accel: "CG acceleration RMS", peak_accel: "CG acceleration peak", comfort: "CG Wk RMS",
@@ -1132,7 +1240,7 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
       studyTable("robustness", ["Controller", "Wing", "Metric", "Median reduction", "5th to 95th percentile", "Worse than open"], rows);
       const meta = Number.isFinite(robustness.reference_speed_mps)
         ? `Dryden, ${robustness.reference_speed_mps} m/s, ${robustness.reference_altitude_m.toLocaleString("en-US")} m, σw ${robustness.reference_sigma_mps} m/s. ${robustness.sample_count} matched perturbation and gust combinations per controller. ` : "";
-      byId("robustness-note").textContent = `${meta}The tested plants vary mass and aerodynamic derivatives and, for the flexible wing, bending frequency. Gains are frozen at their nominal values. ${robustness.method || "The percentile range and worse fraction summarize the tested perturbation and gust combinations."}`;
+      byId("robustness-note").textContent = `${meta}Each run keeps the nominal gains and varies mass, aerodynamic derivatives and, for the flexible wing, bending frequency. The percentiles and worse fractions describe these runs. They cannot predict the probability of an outcome in flight.`;
     }
 
     let draw = () => {};
@@ -1156,7 +1264,9 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
       studyTable("pareto", ["Penalty λ", "Wing", ...Object.values(axes)], rows);
       const uncertainty = pareto.some(point => point.sd)
         ? " Bars and ± values show one sample standard deviation across gust records." : "";
-      byId("pareto-note").textContent = `The sweep changes the wing-root penalty in the rigid LQR cost. The flexible model remains one-way coupled. Choose two outcomes to compare, then use the table to check the rest. Filled dots in the flexible view mark nondominated candidates across the three Wk results, both wing load measures, elevator RMS and peak slew.${uncertainty}`;
+      const reference = ablation?.reference;
+      const condition = reference ? `Dryden, ${reference.speed_mps} m/s, ${reference.altitude_m.toLocaleString("en-US")} m, σw ${reference.sigma_mps} m/s. ` : "";
+      byId("pareto-note").textContent = `${condition}Each point uses a different penalty λ on wing-root bending in the rigid LQR design. For a filled point in the flexible view, no tested weight improves one objective without worsening another. These objectives are cabin Wk, wing loads, elevator RMS and peak slew.${uncertainty}`;
     }
 
     if (ablation?.variants) {
@@ -1190,14 +1300,16 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
       let gain = "";
       if (Number.isFinite(benefit)) {
         gain = benefit < 0
-          ? ` Every tested preview variant reduced the mean CG acceleration RMS benefit versus sensor off. The smallest drop was ${fmt(Math.abs(benefit))} percentage points.`
-          : ` The largest mean CG acceleration RMS reduction added by preview was ${fmt(benefit)} percentage points versus the sensor-off controller.`;
+          ? ` Across both wing models, preview always reduced the CG RMS benefit compared with the sensor off. The smallest drop was ${fmt(Math.abs(benefit))} percentage points.`
+          : ` Across both wing models, preview added at most ${fmt(benefit)} percentage points of CG RMS reduction compared with the sensor off.`;
       }
       const criterion = Number.isFinite(threshold) && Number.isFinite(benefit)
         ? ` This ${benefit < threshold ? "fell below" : "met"} the ${fmt(threshold)}-point threshold for retaining preview in the main comparison.` : "";
       const reference = ablation.reference;
       const meta = reference ? `Dryden, ${reference.speed_mps} m/s, ${reference.altitude_m.toLocaleString("en-US")} m, σw ${reference.sigma_mps} m/s. ` : "";
-      byId("ablation-note").textContent = `${meta}The sensor is varied while the same LQR gains and gust records are retained. Both reductions are relative to open loop. The interval concerns the mean paired change under the test assumptions.${gain}${criterion} ${ablation.assumptions || ""}`;
+      byId("ablation-note").textContent = `${meta}Only the sensor changes. Each LQR reduction uses open loop as its baseline. The interval describes the mean paired difference in percentage points (pp).${gain}${criterion}`;
+      byId("sensor-assumptions").hidden = !ablation.assumptions;
+      byId("sensor-method").textContent = ablation.assumptions || "";
     }
     if (training?.pd_gain) {
       const [alpha, pitchRate] = training.pd_gain;
@@ -1292,25 +1404,36 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
     }
     byId("speed-min").textContent = speeds[0];
     byId("speed-max").textContent = speeds.at(-1);
+    byId("intensity-min").textContent = sigmas[0];
+    byId("intensity-max").textContent = sigmas.at(-1);
     byId("seed").textContent = config.example_seed;
     byId("psd-error").textContent = `${convention(psd.rms_db, 2)} dB`;
     byId("variance").textContent = `${convention(psd.variance_ratio, 3)}×`;
     if (Number.isFinite(psd.karman_rms_db)) {
       byId("karman-validation").hidden = false;
       byId("karman-error").textContent = `${convention(psd.karman_rms_db, 2)} dB`;
+      byId("karman-variance").textContent = Number.isFinite(psd.karman_variance_ratio)
+        ? `${convention(psd.karman_variance_ratio, 3)}×` : "—";
     }
     byId("karman-legend").hidden = !psd.karman_empirical;
     const [low, high] = psd.band_hz;
-    byId("psd-band").textContent = `${psd.airspeed_mps} m/s · ${psd.altitude_m.toLocaleString("en-US")} m · σw ${psd.sigma_mps} m/s. Error is measured in the shaded ${low}–${high} Hz band. A variance ratio near 1 means the overall gust strength matches.`;
+    byId("psd-band").textContent = `${psd.airspeed_mps} m/s · ${psd.altitude_m.toLocaleString("en-US")} m · σw ${psd.sigma_mps} m/s. The shaded ${low}–${high} Hz band sets the range for RMS error. The variance ratio compares total simulated variance with the expected variance.`;
     if (observation) describeObservation(observation);
     const drawReview = setupReview(review);
+    const pngButtons = Array.from(document.querySelectorAll("[data-png]"));
+    byId("data-status").hidden = true;
+    for (const id of ["explorer", "evidence", "study-links"]) byId(id).hidden = false;
 
-    let traces, entries, displayed, condition, pending;
+    let traces, entries, displayed, condition;
     function redraw() {
-      if (!traces) return;
+      if (!traces || byId("explorer").hidden) return;
       const flexible = byId("airframe").value === "flexible";
       const key = mode => flexible ? `flex_${mode}` : mode;
       const selected = modes.filter(mode => byId(`show-${mode}`).checked);
+      byId("no-traces").hidden = selected.length > 0;
+      for (const button of pngButtons) {
+        if (button.dataset.png.startsWith("accel")) button.disabled = !selected.length;
+      }
       const allGust = traces.map(trace => trace.gust);
       const allAccel = traces.flatMap(trace => modes.map(mode => trace[key(mode)]));
       for (const [i, model] of models.entries()) {
@@ -1320,12 +1443,12 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
         timePlot(byId(ids.gust), gust, allGust, config.trace_dt_s, "Vertical gust (m/s)");
         const accel = selected.map(mode => ({
           label: modeLabels[mode], values: trace[key(mode)], color: colors[mode],
-          width: mode === "lqr" ? 1.9 : 1.45, dash: mode === "pd" ? [5, 4] : mode === "tuned_pd" ? [2, 3] : [],
+          width: mode === "tuned_pd" ? 1.8 : 1.5, dash: dashes[mode],
         }));
         timePlot(byId(ids.accel), accel, allAccel, config.trace_dt_s, "Acceleration (m/s²)");
-        byId(ids.accel).setAttribute("aria-label", `${windLabels[model]} vertical acceleration by time. ${selected.map(mode => modeLabels[mode]).join(", ") || "No traces selected"}.`);
         chartNotes.set(ids.gust, { title: `${windLabels[model]} vertical gust`, condition, lines: gust });
-        chartNotes.set(ids.accel, { title: `${windLabels[model]} acceleration · ${flexible ? "flexible" : "rigid"} wing`, condition, lines: accel });
+        if (selected.length) chartNotes.set(ids.accel, { title: `${windLabels[model]} acceleration · ${flexible ? "flexible" : "rigid"} wing`, condition, lines: accel });
+        else chartNotes.delete(ids.accel);
       }
       if (hasWing) {
         const model = byId("wing-model").value;
@@ -1337,13 +1460,17 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
         timePlot(byId("wing"), lines, lines.map(line => line.values), config.trace_dt_s, "Root moment (kN·m)");
         chartNotes.set("wing", { title: `${windLabels[model]} wing root bending`, condition, lines });
       }
-      plotSpectrum("psd", psd);
-      if (observation) plotSpectrum("measured-psd", observation, true);
-      drawReview();
     }
 
     function update() {
-      pending = null;
+      try {
+        updateCondition();
+      } catch (error) {
+        reportError(error);
+      }
+    }
+
+    function updateCondition() {
       const scenario = byId("scenario").value;
       const specific = scenario !== "grid";
       byId("altitude-control").hidden = !reviewed || specific;
@@ -1355,18 +1482,10 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
       const sigma = preset?.sigma_mps ?? (reviewed ? sigmas[sigmaInput.valueAsNumber] : sigmaInput.valueAsNumber);
       const altitude = preset?.altitude_m ?? Number(altitudeInput.value);
       const nearestSpeed = nearest(speeds, speed), nearestSigma = nearest(sigmas, sigma);
-      for (const input of [speedInput, sigmaInput]) {
-        const [min, max] = [Number(input.min), Number(input.max)];
-        input.style.setProperty("--fill", `${100 * (input.valueAsNumber - min) / (max - min || 1)}%`);
-      }
       byId("speed-value").value = `${speed} m/s`;
       speedInput.setAttribute("aria-valuetext", `${speed} metres per second true airspeed`);
-      byId("intensity-value").value = `${convention(sigma, 2)} m/s σw`;
+      byId("intensity-value").value = `${convention(sigma, 2)} m/s`;
       sigmaInput.setAttribute("aria-valuetext", `${convention(sigma, 2)} metres per second gust standard deviation`);
-      byId("trace-method").textContent = specific
-        ? "This preset uses an exact simulated condition. Choose the sweep grid to adjust the sliders."
-        : reviewed ? "The airspeed control selects a simulated grid point at the chosen altitude. Intensity uses a checked scale factor or a separate simulation when the elevator limits affect the response."
-          : "The browser interpolates example traces between grid points. The table uses results from the closest simulated point.";
       const atExactPoint = reviewed || specific || (speed === nearestSpeed && sigma === nearestSigma);
       const baseCases = specific ? usable.get(scenario).presetEntries
         : models.map(model => grids.get(model).get(altitude).get(nearestSpeed).get(reviewed ? canonical : nearestSigma));
@@ -1374,6 +1493,10 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
       entries = reviewed ? baseCases.map(entry => ({
         ...caseAtIntensity(entry, sigma), scenario_id: scenario, intensity: intensity || entry.intensity,
       })) : baseCases;
+      const method = !atExactPoint ? "The traces interpolate between grid points. The table uses the closest simulation."
+        : entries.some(item => item.scaled) ? "The study scales amplitudes where the elevator stays within its limits. Changing intensity reuses the same wind records."
+          : "These traces use the stored simulation at this condition.";
+      byId("trace-method").textContent = `${method} The charts show seed ${config.example_seed} at ${convention(1 / config.trace_dt_s, 1)} Hz. ${specific ? "Choose Custom flight condition to adjust the sliders." : ""}`;
       traces = atExactPoint ? entries.map(entry => entry.trace)
         : models.map(model => interpolate(grids.get(model).get(altitude), speeds, sigmas, speed, sigma));
       byId("altitude").textContent = `${entries[0].altitude_m.toLocaleString("en-US")} m`;
@@ -1389,11 +1512,7 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
       }
       redraw();
     }
-    for (const slider of [speedInput, sigmaInput]) {
-      slider.addEventListener("input", () => {
-        if (pending === null) pending = requestAnimationFrame(update);
-      });
-    }
+    for (const slider of [speedInput, sigmaInput]) slider.addEventListener("input", update);
     for (const id of ["scenario", "airframe", "flight-altitude"]) byId(id).addEventListener("change", update);
     for (const mode of modes) byId(`show-${mode}`).addEventListener("change", redraw);
     byId("wing-model").addEventListener("change", redraw);
@@ -1401,24 +1520,41 @@ footer { background: var(--night); color: #d3dfe9; padding-block: 18px; font-siz
       new Blob([comparisonCsv(entries, config.seed_count)], { type: "text/csv;charset=utf-8" }),
       `gustlab-${entries[0].scenario_id}-${entries[0].speed_mps}mps.csv`,
     ));
-    for (const button of document.querySelectorAll("[data-png]")) {
-      button.addEventListener("click", () => downloadPng(button.dataset.png));
+    for (const button of pngButtons) {
+      button.addEventListener("click", () => {
+        try {
+          downloadPng(button.dataset.png);
+        } catch (error) {
+          console.error(error);
+          exportNotice("Could not prepare the PNG. Refresh the page and try again.");
+        }
+      });
     }
-    const observer = new ResizeObserver(redraw);
+    function drawReference() {
+      plotSpectrum("psd", psd);
+      if (observation) plotSpectrum("measured-psd", observation, true);
+      drawReview();
+    }
+    function redrawAll() {
+      if (byId("explorer").hidden) return;
+      redraw();
+      drawReference();
+    }
+    const observer = new ResizeObserver(redrawAll);
     for (const canvas of document.querySelectorAll("canvas")) observer.observe(canvas);
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
-    update();
+    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawAll);
+    updateCondition();
+    drawReference();
   }
 
   if (!data) {
-    reportError("The precomputed data file is missing. Keep results.js beside index.html. See the project README for the command that regenerates it.");
+    reportError();
     return;
   }
   try {
     start();
   } catch (error) {
-    reportError("The precomputed data could not be loaded. Regenerate results.js using the command in the project README.");
-    console.error(error);
+    reportError(error);
   }
 })();
 

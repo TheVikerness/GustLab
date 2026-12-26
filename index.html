@@ -3,236 +3,376 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Explore aircraft responses to turbulence, 3D flight replays and controller comparisons across 10,752 simulated records.">
-<title>GustLab · Flight response studio</title>
+<meta name="theme-color" content="#0b2030">
+<meta name="description" content="Compare simulated cabin acceleration and wing loads across 21 flight conditions using matched gust records.">
+<title>Flight map · GustLab</title>
 <style>
-:root{--ink:#102738;--muted:#516875;--edge:#d4dfe2;--night:#0b2030;--mint:#7bf0ca;--gain:#006958;--loss:#9f3e22;font:16px/1.45 "Segoe UI",Arial,sans-serif;color:var(--ink);background:#f3f6f6}
-*{box-sizing:border-box}
-body,h1,h2,h3,p{margin:0}
-a{color:inherit;text-decoration:none}
-a:hover{text-decoration:underline;text-underline-offset:4px}
-button,select{font:inherit;color:inherit;cursor:pointer}
-button,.actions a{border-radius:7px;padding:10px 15px;font-weight:600;font-size:14px;border:1px solid var(--edge);background:white}
-button:hover{border-color:#29897c}
-:focus-visible{outline:3px solid #d48036;outline-offset:3px}
-.wrap{width:min(1190px,92%);margin:auto}
-header,.hero,footer{color:white;background:var(--night)}
-header{border-bottom:1px solid #29404e}
-.nav,.brand,nav,.actions,.heading,.key,.bar-label,#approach,#location,#spread{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.nav{min-height:68px}
-.brand{font-weight:700;font-size:24px;letter-spacing:-1px}
-nav{gap:30px;color:#d3e4eb;font-size:15px}
-.intro{display:grid;grid-template-columns:46% 54%;align-items:center}
-.lead{padding:52px 0 55px;z-index:1}
-.eyebrow,.axis,.visual span,#location,.bar-label{font:600 12px/1.4 Consolas,monospace;letter-spacing:1.15px;text-transform:uppercase;color:var(--gain)}
-.hero .eyebrow{color:var(--mint)}
-h1,h2{line-height:1.06;letter-spacing:-.047em}
-h1{font-size:clamp(38px,4.6vw,66px);margin:16px 0 18px}
-.lead p{font-size:17px;max-width:470px;color:#bed0da;line-height:1.55}
-.actions{justify-content:flex-start;flex-wrap:wrap}
-.lead .actions{margin-top:26px}
-.actions a{display:flex;align-items:center;gap:18px;padding:12px 18px}
-.actions a.primary{background:var(--mint);color:var(--night);border-color:transparent}
-.actions a.secondary{background:transparent;border-color:#486675}
-.visual{height:100%;position:relative;overflow:hidden}
-.visual canvas{position:absolute;width:100%;height:100%;inset:0}
-.visual span{position:absolute;right:0;bottom:22px;color:#81a4b5;font-size:11px}
-#compare,#library{padding:46px 0 52px}
-h2{font-size:40px;margin:8px 0}
-h3{font-size:19px;letter-spacing:-.025em}
-.sub,.small,details p,.key{color:var(--muted)}
-.sub{margin-top:5px}
-#download{background:var(--night);color:white}
-.selectors,.panels,.shelves{display:grid;gap:16px}
-.selectors{grid-template-columns:1fr 1fr 1fr 1fr 1.4fr;margin:26px 0 18px}
-label{font-size:13px;font-weight:600}
-select{display:block;width:100%;font-size:15px;border:1px solid #c6d5da;border-radius:7px;background:white;padding:10px 8px;margin-top:6px;font-weight:500}
-.panels{grid-template-columns:1.35fr 1fr}
-article,details{background:white;border:1px solid var(--edge);border-radius:12px;padding:24px;min-width:0}
-.key,.small,.bar-label{font-size:13px}
-.key{margin:5px 0 19px;flex-wrap:wrap}
-.key span:first-child{margin-right:auto}
-.gain{color:var(--gain)}
-.loss{color:var(--loss)}
-#matrix{display:grid;grid-template-columns:66px repeat(5,1fr);gap:6px;font-size:14px;align-items:center;text-align:center;font-variant-numeric:tabular-nums}
-#matrix span{color:var(--muted)}
-.cell{padding:12px 0;border:1px solid transparent;font-size:15px;border-radius:6px;min-width:0}
-.cell[aria-pressed=true],.cell:hover{outline:2px solid var(--ink);outline-offset:1px}
-.cell:focus-visible{box-shadow:inset 0 0 0 3px #ed912f}
-.axis{text-transform:none;text-align:center;margin:12px 0 12px 66px;color:var(--muted);letter-spacing:.5px}
-#approach{border-top:1px solid var(--edge);padding-top:14px;font-size:14px}
-#approach button{padding:8px 14px}
-.details{background:#102b3d;color:white;display:flex;flex-direction:column;justify-content:space-between}
-#location{color:#b6d4df}
-#location{text-transform:none}.details .gain{color:var(--mint)}
-.details .loss{color:#ffaf8f}
-#score{margin:12px 0 18px}
-#score strong{font-size:48px;letter-spacing:-.05em;line-height:1.14}
-#score p{font-size:14px;color:#c9dbe5;margin-top:6px}
-#means{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid #365160;padding:13px 0}
-#means div+div{padding-left:18px;border-left:1px solid #365160}
-#means span,.bar-label{color:#b3ccd8;font-size:13px}
-#means b{display:block;font-size:20px;font-weight:600}
-#means small{font-size:13px;font-weight:400;color:#d2e4ec}
-#spread{font-size:14px;margin:19px 0 4px}
-#bars{display:flex;height:67px;gap:3px;position:relative;align-items:stretch}
-#bars i{flex:1;position:relative}
-#bars:before{content:"";position:absolute;inset:var(--zero) 0 auto;height:1px;background:#91aeba}
-.bar-label{letter-spacing:.4px;font-size:11px;margin-top:4px}
-.trade,details{margin-top:16px}
-.scroll{overflow:auto}
-table{border-collapse:collapse;width:100%;text-align:right;font-size:15px;font-variant-numeric:tabular-nums;margin:12px 0}
-th,td{padding:8px 12px;border-bottom:1px solid #e0e7ea;white-space:nowrap}
-th{font-weight:600;color:var(--muted);font-size:14px}
-td:first-child,th:first-child{text-align:left}
-tr.current{background:#edf6f4;font-weight:600}
-details{padding:17px 24px;font-size:15px}
-summary{cursor:pointer;font-weight:600}
-details p{margin:12px 0;max-width:90ch}
-details a,.shelves a{color:var(--gain)}
-#library{background:#e6eeee}
-.shelves{grid-template-columns:repeat(4,1fr);margin-top:28px}
-.shelves h3{margin-bottom:10px}
-.shelves a{display:block;font-size:15px;padding:6px 0}
-footer{padding:26px 0;font-size:14px;color:#bed0da}
-@media(max-width:960px){
- .panels{grid-template-columns:1fr}
- .intro{grid-template-columns:1fr 1fr}
- .selectors{grid-template-columns:repeat(3,1fr)}
- .shelves{grid-template-columns:1fr 1fr}
- .actions a{padding:10px 12px;gap:8px}
+:root {
+  --ink:#102738; --muted:#4a6270; --edge:#cddce0; --night:#0b2030;
+  --mint:#7bf0ca; --gain:#006958; --loss:#9f3e22;
+  font:16px/1.45 "Segoe UI",Arial,sans-serif; color:var(--ink); background:#f7f9f9;
 }
-@media(max-width:720px){
- .nav,.heading{align-items:flex-start;flex-direction:column;padding-block:12px}
- nav{width:100%;font-size:14px;gap:6px}
- .intro{display:flex;flex-direction:column;align-items:stretch}
- .lead{padding:30px 0 0}
- .lead p{font-size:15px}
- .visual{height:clamp(205px,64vw,310px)}
- .visual span{font-size:9px;bottom:9px}
- .selectors{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
- label:last-child{grid-column:span 2}
- .actions{gap:6px}
- .actions a,button{font-size:13px;padding:9px}
- #compare,#library{padding:24px 0}
- article,details{padding:15px}
- #matrix{grid-template-columns:42px repeat(5,minmax(0,1fr));gap:5px;font-size:12px}
- .cell{font-size:clamp(10px,2.8vw,14px);letter-spacing:-.04em}
- .map{padding:14px 9px}
- .axis{margin-left:42px}
- .key span:first-child{width:100%}
- .key{justify-content:flex-start;gap:4px 12px}
- .shelves{grid-template-columns:1fr}
- #means b{font-size:18px}
- #score strong{font-size:40px}
- #approach,.sub{font-size:14px}
+* { box-sizing:border-box }
+body,h1,h2,h3,p { margin:0 }
+a { color:var(--gain); text-underline-offset:3px }
+a:hover { text-decoration-thickness:2px }
+button,select,input { font:inherit; color:inherit; cursor:pointer }
+button,select {
+  border-radius:4px; min-height:42px; padding:8px 14px;
+  font-weight:600; font-size:14px; border:1px solid #90a7b1; background:white;
 }
-@media print{
- @page{margin:9mm;size:A4 landscape}
- body{zoom:.86;background:white;font-size:12px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
- header,.hero,.actions,#library,footer,details,.sub{display:none}
- .wrap{width:100%}
- .heading{padding:0}
- .heading .eyebrow:before{content:"GustLab / Simulated flight / "}
- .trade:after{display:block;content:"Pointwise 95% percentile interval from 5,000 paired bootstrap resamples. Illustrative aircraft model. No flight validation.";color:var(--muted);font-size:12px}
- h2{font-size:24px}
- #compare{padding:0}
- .panels{grid-template-columns:1.3fr 1fr}
- .selectors{grid-template-columns:1fr 1fr 1fr 1fr 1.4fr;margin:4px 0 10px}
- select{appearance:none;font-size:13px;padding:3px;margin:0}
- article{padding:10px}
- .cell{padding:5px 0}
- .axis,.key,#spread,#score{margin:5px 0}
- #score strong{font-size:28px}
- #means{padding:5px 0}
- #bars{height:42px}
- table{font-size:12px;margin:4px 0}
- td,th{padding:2px 6px}
- .scroll{overflow:visible}
- .trade{margin-top:8px}
+button:hover,select:hover { border-color:var(--gain); background:#eef7f4 }
+:focus-visible { outline:3px solid #b54d0c; outline-offset:3px }
+.wrap { width:min(1190px,92%); margin:auto }
+.intro,footer { color:white; background:var(--night) }
+.intro .wrap {
+  display:grid; grid-template-columns:52% 48%; grid-template-rows:auto auto;
+  padding-block:12px;
+}
+h1,h2,h3 { line-height:1.18; letter-spacing:-.025em }
+h1 { font-size:clamp(38px,3.65vw,54px); letter-spacing:-.045em }
+.intro h1 { align-self:end; padding-top:14px }
+.intro p { max-width:55ch; font-size:17px; line-height:1.52; color:#c7dbe5; padding:12px 16px 22px 0 }
+#plane { width:100%; height:clamp(190px,15vw,220px); grid-area:1/2/3/3; align-self:center }
+#compare { padding:24px 0 36px }
+#failure p { margin:10px 0 }
+h2 { font-size:22px }
+h3 { font-size:18px }
+.small,details p,.key { color:var(--muted); font-size:14px }
+.selectors {
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) minmax(228px,1.55fr) auto;
+  align-items:end; gap:15px; margin-bottom:24px;
+}
+label { font-size:14px; font-weight:600; min-width:0 }
+select { display:block; width:100%; font-size:15px; padding:6px 7px; margin-top:6px; font-weight:400 }
+#reset { background:transparent }
+#reset:hover { background:#e1efec }
+.panels { display:grid; grid-template-columns:minmax(0,1.36fr) minmax(0,1fr); background:white; border:1px solid var(--edge) }
+.map,.details { padding:24px 28px }
+.map { display:grid; grid-template-columns:100%; align-content:space-between; gap:9px }
+.key,.heading,.actions,#approach,#spread,.bar-label {
+  display:flex; align-items:center; flex-wrap:wrap; gap:8px 16px; justify-content:space-between;
+}
+.key { justify-content:flex-start; font-variant-numeric:tabular-nums }
+.key span:not(:last-child) { font-weight:600 }
+.key span:last-child { margin-left:auto }
+.gain { color:var(--gain) }
+.loss { color:var(--loss) }
+table { width:100%; text-align:right; font-size:15px; font-variant-numeric:tabular-nums; border-collapse:collapse }
+#matrix { width:calc(100% + 10px); margin:0 -5px; table-layout:fixed; border-collapse:separate; border-spacing:5px; text-align:center }
+#matrix th { padding:0; font-weight:600; font-size:14px }
+#matrix tr:first-child th,#matrix tbody th { color:var(--muted); font-weight:500 }
+#matrix tbody th,#matrix [rowspan] { width:64px }
+#matrix td { padding:0 }
+.cell {
+  display:block; width:100%; border:0; min-height:48px; padding:7px 0;
+  font-size:15px; font-variant-numeric:tabular-nums; border-radius:2px;
+}
+.cell:hover { text-decoration:underline; text-underline-offset:3px }
+.cell[aria-pressed="true"] { outline:2px solid var(--ink); outline-offset:1px }
+.cell:focus-visible { outline:3px solid #ae4907; box-shadow:inset 0 0 0 2px white; outline-offset:1px }
+#approach { border-top:1px solid var(--edge); padding-top:12px; font-size:15px; font-weight:500 }
+#approach .cell { width:calc((100% - 89px)/5); min-width:80px; min-height:42px }
+#guide { margin-top:3px; font-size:13px }
+.details {
+  --gain:var(--mint); --loss:#ffb497; color:white; background:#102b3d;
+  display:flex; flex-direction:column; justify-content:space-between; font-variant-numeric:tabular-nums;
+}
+#location { font-size:17px; font-weight:600; color:#e5f0f5; letter-spacing:0 }
+#score { margin:10px 0 16px }
+#change { display:block; font-size:clamp(34px,3.4vw,48px); letter-spacing:-.045em; line-height:1.16 }
+#score p { font-size:15px; margin-top:4px }
+#score #interval { color:#bfd5df; white-space:pre-wrap; font-size:14px }
+#means { display:grid; grid-template-columns:1fr 1fr; border-block:1px solid #3c5666; padding:12px 0 }
+#means div+div { padding-left:18px; border-left:1px solid #3c5666 }
+#means span,.bar-label { color:#bed4df; font-size:14px }
+#means b { display:block; font-size:21px; font-weight:600 }
+#means small { font-size:14px; font-weight:400 }
+#spread { font-size:14px; margin:14px 0 8px }
+.distribution { position:relative; height:68px }
+#bars { display:flex; height:100%; gap:3px; position:relative }
+#bars i { flex:1; position:relative; background:currentColor }
+#bars i.active { background:#fff; box-shadow:0 0 0 1px #fff }
+#bars:before { content:""; position:absolute; inset:var(--zero) 0 auto; height:1px; background:#91aeba }
+#seed { appearance:none; position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:ew-resize }
+/* Match the native slider hit area to one bar, including on narrow screens. */
+#seed::-webkit-slider-thumb { appearance:none; width:3.125%; height:68px }
+#seed::-moz-range-thumb { width:3.125%; height:68px; border:0 }
+.distribution:focus-within { outline:3px solid #ffc77d; outline-offset:4px }
+.bar-label { font-size:13px; margin-top:9px; gap:4px }
+#reading { color:white }
+.trade { margin-top:32px }
+.actions { gap:10px }
+#download { color:white; background:var(--night); border-color:var(--night) }
+#download:hover { background:#164957 }
+#action-status:not(:empty) { margin-top:10px; font-size:14px; color:var(--muted) }
+.scroll { overflow:auto; margin:14px 0 10px }
+.scroll td,.scroll th { padding:9px 12px; border-bottom:1px solid var(--edge); white-space:nowrap }
+.scroll th { text-align:left; font-weight:400 }
+.scroll thead th { font-size:14px; color:var(--muted); font-weight:600; background:#e9efef }
+.scroll thead th:not(:first-child) { text-align:right }
+tr.current,tr.current th { background:#def1ec; font-weight:600 }
+tr.current th { box-shadow:inset 3px 0 var(--gain) }
+details { margin-top:24px; border-block:1px solid var(--edge) }
+summary { cursor:pointer; padding:15px 0; font-weight:600 }
+details p { font-size:15px; margin:0 0 12px; max-width:85ch }
+details a { display:inline-block; margin-bottom:16px }
+#library { background:#e6eeee; padding:32px 0 40px }
+#library h2 { font-size:28px; margin-bottom:18px }
+#library p { margin:8px 0 24px }
+.shelves { display:grid; gap:18px; grid-template-columns:repeat(4,1fr) }
+.shelves h3 { margin-bottom:8px }
+.shelves a { display:block; font-size:15px; padding:6px 0; text-decoration:none }
+.shelves a:hover { text-decoration:underline }
+footer { padding:22px 0; font-size:14px; color:#c6d8e0 }
+@media (max-width:1080px) {
+  .selectors { gap:10px; grid-template-columns:repeat(4,minmax(0,1fr)) 214px auto }
+  .map,.details { padding:20px }
+  .intro p { font-size:16px }
+  #guide span { display:none }
+  .cell { font-size:14px }
+}
+@media (max-width:960px) {
+  .panels { grid-template-columns:1fr }
+  .intro .wrap { grid-template-columns:55% 45% }
+  .selectors { grid-template-columns:1fr 1fr 1fr 1fr }
+  .selectors label:last-of-type { grid-column:span 3 }
+  .shelves { grid-template-columns:1fr 1fr }
+  .details { padding:24px }
+  #change { font-size:40px }
+}
+@media (max-width:680px) {
+  .intro .wrap { grid-template-columns:auto 46%; padding-block:6px 18px }
+  .intro h1 { padding:0; align-self:center; font-size:clamp(29px,8.3vw,38px) }
+  .intro p { grid-column:1/-1; padding:0; font-size:15px; max-width:62ch }
+  #plane { height:clamp(74px,20vw,115px); grid-area:1/2 }
+  #compare { padding:18px 0 24px }
+  .selectors { grid-template-columns:repeat(4,minmax(0,1fr)); gap:11px; margin-bottom:18px }
+  .selectors label { grid-column:span 2; font-size:13px }
+  select { margin-top:4px; font-size:16px; padding-inline:5px }
+  button { padding-inline:9px }
+  .panels { margin-inline:-4.35%; border-inline:0 }
+  .map,.details { padding:19px 4% }
+  .map { gap:6px }
+  h2 { font-size:19px }
+  .key { font-size:13px; gap:10px }
+  #matrix { width:calc(100% + 8px); margin-inline:-4px; border-spacing:4px }
+  #matrix th { font-size:12px }
+  #matrix tbody th,#matrix [rowspan] { width:44px }
+  .cell { font-size:clamp(11px,3.15vw,14px); letter-spacing:-.025em; min-height:44px }
+  .cell.precise { font-size:clamp(10px,2.65vw,13px) }
+  #approach { font-size:14px }
+  #approach .cell { font-size:14px }
+  #score p { font-size:14px }
+  #score #interval { font-size:13px }
+  #means b { font-size:18px }
+  #bars { gap:2px }
+  .trade { margin-top:24px }
+  .heading { gap:14px }
+  .scroll table { font-size:14px }
+  .scroll th,.scroll td { padding:8px }
+  .scroll thead th { white-space:normal; line-height:1.25 }
+  .scroll th:first-child { white-space:normal; min-width:118px; position:sticky; left:0; border-right:1px solid var(--edge) }
+  .scroll tbody tr:not(.current) th { background:#f7f9f9 }
+  .scroll { scrollbar-color:#758d99 #e6eeee }
+  .shelves { grid-template-columns:1fr }
+  .shelves a { padding:9px 0 }
+}
+@media (max-width:365px) {
+  #metric { font-size:14px }
+  #matrix { border-spacing:3px 5px }
+  #matrix tbody th,#matrix [rowspan] { width:38px }
+  .cell { font-size:10px }
+  .cell.precise { font-size:8.5px }
+  #location { font-size:16px }
+  #change { font-size:36px }
+  .key { font-size:12px; gap:7px }
+}
+@media print {
+  @page { margin:9mm; size:A4 landscape }
+  body { zoom:.85; background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact }
+  .intro,.actions,#reset,#library,footer,details,#guide,#action-status { display:none }
+  .wrap { width:100% }
+  #compare { padding:0 }
+  #compare:before { display:block; content:"GustLab · Flight map"; font-weight:700; font-size:22px }
+  .trade:after { display:block; content:"Pointwise 95% interval from 5,000 paired bootstrap resamples. Illustrative aircraft model without flight validation."; color:var(--muted); font-size:12px }
+  .panels { grid-template-columns:1.3fr 1fr }
+  .selectors { grid-template-columns:1fr 1fr 1fr 1fr 1.55fr; margin:4px 0 10px }
+  .selectors label:last-of-type { grid-column:auto }
+  select { appearance:none; font-size:14px; min-height:0; padding:3px; margin:0 }
+  .map,.details { padding:10px 14px; gap:3px }
+  .cell,#approach .cell { min-height:0; padding:4px }
+  #spread,#score { margin:4px 0 }
+  #change { font-size:30px }
+  #means { padding:5px 0 }
+  .distribution { height:42px }
+  table,.small,.scroll thead th { font-size:13px }
+  .scroll td,.scroll th { padding:3px 6px }
+  .scroll { overflow:visible; margin:4px 0 }
+  .trade { margin-top:12px }
 }
 
 </style>
+<style>
+/* Shared masthead for the offline collection and the standalone pages. */
+.skip {
+  position: absolute; z-index: 10; left: 1rem; top: 0;
+  transform: translateY(-120%); padding: 10px 14px;
+  color: #0b2030; background: #7bf0ca;
+}
+.skip:focus { transform: none }
+.mast {
+  margin: 0; padding: 0; background: #0b2030; color: #fff;
+  border-bottom: 1px solid #2c4452;
+  font: 500 15px/1.4 "Segoe UI", Arial, sans-serif;
+}
+.mast nav {
+  width: min(var(--page-width, 1190px), 92%); margin: 0 auto;
+  display: flex; align-items: stretch; gap: clamp(18px, 2.5vw, 36px);
+}
+.mast a {
+  display: flex; align-items: center; min-height: 60px; color: #d9e6ed;
+  text-decoration: none; border: 0;
+}
+.mast a[aria-current] { color: #7bf0ca; box-shadow: inset 0 -3px }
+.mast a:hover { text-decoration: underline; text-underline-offset: 4px }
+.mast a:focus-visible { outline: 3px solid #ffbc68; outline-offset: -2px }
+.mast .wordmark { font-size: 23px; letter-spacing: -.04em; font-weight: 700; color: white; margin-right: auto; gap: 9px }
+.mast .short-name { display: none }
+@media (max-width: 800px) {
+  .mast nav { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0 }
+  .mast a { min-height: 42px; font-size: 14px }
+  .mast .wordmark { grid-column: 1 / 4; padding-top: 4px; font-size: 21px }
+  .mast .library-link { grid-area: 1 / 4; justify-self: end }
+}
+@media (max-width: 510px) {
+  .mast .long-name { display: none }
+  .mast .short-name { display: inline }
+}
+@media print { .mast, .skip { display: none } }
 
-
-
-
-
+</style>
+<script>
+window.addEventListener('load', () => {
+  const status = document.getElementById('loading');
+  if (!status.hidden) status.textContent = 'The map could not start. Restore the map files and reload this page.';
+});
+</script>
 </head>
 <body>
-<header><div class="wrap nav">
-<a class="brand" href="#"><svg width="35" height="28" viewBox="0 0 35 28" aria-hidden="true"><path d="M1 16H8L13 5L18 23L23 12H34" stroke="#7bf0ca" fill="none" stroke-width="3" stroke-linejoin="round"/></svg>GustLab</a>
-<nav><a href="#compare">Flight map</a><a href="aircraft.html#aircraft">3D lab</a><a href="study.html">Simulation</a><a href="#library">Library</a></nav>
-</div></header>
-<section class="hero"><div class="wrap intro">
-<div class="lead"><div class="eyebrow">Flight dynamics &nbsp; / &nbsp; Gust response</div>
-<h1>How much can we<br>smooth the ride?</h1>
-<p>Fly the same gusts with different controllers. See how a smoother ride at one seat affects motion elsewhere and loads at the wing root.</p>
-<div class="actions"><a class="primary" href="aircraft.html#aircraft">Open 3D lab <span>↗</span></a><a class="secondary" href="study.html#experiment">Run a comparison <span>↗</span></a></div>
-</div>
-<div class="visual"><canvas id="plane" role="img" aria-label="Illustrative twin-engine transport from the GustLab 3D model"></canvas><span>FIG. 01 &nbsp; / &nbsp; GENERIC TRANSPORT</span></div>
-</div></section>
+<a class="skip" href="#compare">Skip to content</a>
+<header class="mast">
+  <nav aria-label="GustLab">
+    <a class="wordmark" href="index.html"><svg width="33" height="26" viewBox="0 0 35 28" aria-hidden="true"><path d="M1 16H8L13 5L18 23L23 12H34" stroke="#7bf0ca" fill="none" stroke-width="3" stroke-linejoin="round"/></svg>GustLab</a>
+    <a href="#compare" aria-current="page">Flight map</a>
+    <a href="aircraft.html#aircraft">3D replay</a>
+    <a href="study.html"><span class="long-name">Controller study</span><span class="short-name">Study</span></a>
+    <a href="replay.html"><span class="long-name">Time histories</span><span class="short-name">Traces</span></a>
+    <a class="library-link" href="#library">Library</a>
+  </nav>
+</header>
 <main>
-<section class="wrap" id="compare">
-<div class="heading"><div><div class="eyebrow">01 &nbsp; / &nbsp; Paired experiment</div><h2>Flight map</h2></div>
-<div class="actions"><button id="reset">Reset</button><button id="download">Export paired CSV ↓</button><button id="print">Print report</button></div></div>
-<p class="sub">Compare two controllers on the same 32 gust records at each point. Select a cell to inspect the results.</p>
-<noscript>This flight map needs JavaScript. Enable JavaScript to run the interactive demos.</noscript>
-<div class="selectors">
-<label>Reference<select id="base"></select></label>
-<label>Compare with<select id="trial"></select></label>
-<label>Gust spectrum<select id="spectrum"><option value="dryden">Dryden</option><option value="von_karman">von Kármán</option></select></label>
-<label>Structure<select id="structure"><option value="rigid">Rigid</option><option value="flexible">Flexible</option></select></label>
-<label>Measure<select id="metric"></select></label>
-</div>
-<div class="panels">
-<article class="map">
-<h3 id="map-title">Mean paired reduction</h3>
-<div class="key"><span>Lower is better for the selected measure</span><span class="gain">+ Lower</span><span class="loss">− Higher</span></div>
-<div id="matrix"></div>
-<div class="axis">True airspeed (m/s) →</div>
-<div id="approach"></div>
-</article>
-<article class="details" aria-live="polite" aria-atomic="true">
-<div id="location"></div><div id="score"></div>
-<div id="means"></div>
-<div id="spread"></div><div id="bars" aria-hidden="true"></div>
-<div class="bar-label"><span>Seed 1000</span><span>1031</span></div>
-</article>
-</div>
-<article class="trade">
-<h3>What else changes at this point?</h3>
-<div class="scroll"><table><thead id="head"></thead><tbody id="rows"></tbody></table></div>
-<p class="small">Values are means of 32 records. Each reduction averages the percentage change within each pair. A zero reference has no defined percentage.</p>
-</article>
-<details><summary>Methods, units and limits</summary>
-<p>Each cell uses 60 scored seconds per seed at 100 Hz after 10 seconds of settling. Vertical gust intensity σ<sub>w</sub> is 1.5 m/s throughout. Both spectra use the Dryden length scale. The 250 m approach case is separate from the grid and omits high-lift and stall effects.</p>
-<p>For each seed the reduction is 100 × (reference − comparison) / reference. Colors show the sign and saturate at ±38%. Bars use a shared zero line within each point and rescale between points. The 95% interval uses 5,000 deterministic percentile bootstrap resamples of 32 pairs. It describes seed variability at one point. It excludes model uncertainty and has no adjustment for multiple comparisons.</p>
-<p>CG means center of gravity. RMS is root mean square. Wk is a frequency weighting applied to acceleration as a ride proxy. The illustrative seats sit 20 m ahead of and behind the CG. Wing moments are changes from trim per wing. The rigid and flexible calculations share the same controller. This is an educational model with simulated aircraft loads.</p>
-<a href="study.html#method">Read the full model assumptions ↗</a></details>
+<section class="intro">
+  <div class="wrap">
+    <h1>Flight map</h1>
+    <p>Compare cabin acceleration and wing loads for two controllers. Both use the same 32 simulated gusts at each flight condition.</p>
+    <canvas id="plane" role="img" aria-label="Model transport aircraft with the elevator on the tail and the wing root at the fuselage"></canvas>
+  </div>
+</section>
+<section class="wrap" id="compare" aria-label="Controller comparison">
+  <p id="loading" role="status">Loading paired gust records…</p>
+  <noscript><style>#loading,#plane{display:none}</style>Enable JavaScript to compare gust records. The project library below still works.</noscript>
+  <div id="failure" role="alert" hidden>
+    <h2>Flight map unavailable</h2>
+    <p>The gust records are missing or incomplete. Restore the matching data.js file and reload the map.</p>
+    <button id="retry" type="button">Reload map</button>
+  </div>
+  <div id="experiment" hidden>
+    <div class="selectors" role="group" aria-label="Comparison settings">
+      <label>Reference<select id="base"></select></label>
+      <label>Compare with<select id="trial"></select></label>
+      <label>Gust spectrum<select id="spectrum"><option value="dryden">Dryden</option><option value="von_karman">von Kármán</option></select></label>
+      <label>Structure<select id="structure"><option value="rigid">Rigid</option><option value="flexible">Flexible</option></select></label>
+      <label>Measure<select id="metric"></select></label>
+      <button id="reset" type="button">Reset</button>
+    </div>
+    <div class="panels">
+      <section class="map" aria-labelledby="map-title">
+        <h2 id="map-title">Mean paired reduction</h2>
+        <div class="key">
+          <span class="gain">+ Lower</span><span class="loss">− Higher</span><span>Color limit ±38%</span>
+        </div>
+        <table id="matrix" aria-labelledby="map-title" aria-describedby="guide"></table>
+        <div id="approach"></div>
+        <p id="guide" class="small">Select a flight condition to inspect it. <span>Arrow keys move across the grid.</span></p>
+      </section>
+      <section class="details" aria-labelledby="location">
+        <h2 id="location"></h2>
+        <div id="score" role="status" aria-atomic="true">
+          <strong id="change"></strong>
+          <p id="comparison"></p>
+          <p id="interval"></p>
+        </div>
+        <div id="means"></div>
+        <div id="spread"></div>
+        <div class="distribution">
+          <div id="bars" aria-hidden="true"></div>
+          <input type="range" id="seed" min="0" step="1" value="0" aria-label="Inspect reduction by gust seed">
+        </div>
+        <div class="bar-label"><span id="first"></span><span id="reading"></span><span id="last"></span></div>
+      </section>
+    </div>
+    <div class="trade">
+      <div class="heading">
+        <h2 id="measures"></h2>
+        <div class="actions">
+          <button type="button" id="download">Export paired CSV</button>
+          <button type="button" id="print">Print report</button>
+        </div>
+      </div>
+      <p id="action-status" role="status"></p>
+      <div class="scroll" role="region" tabindex="0" aria-labelledby="measures">
+        <table aria-labelledby="measures" aria-describedby="table-note"><thead id="head"></thead><tbody id="rows"></tbody></table>
+      </div>
+      <p id="table-note" class="small">Each controller column shows the mean of 32 records. The reduction averages the percentage change within each pair. A dash means the reference is zero. “Lower” counts the pairs in which the comparison value fell below the reference.</p>
+    </div>
+  </div>
+  <details>
+    <summary>How to read the results</summary>
+    <p>The aircraft model uses vertical acceleration at the center of gravity (CG) and at two cabin positions, 20 m forward and 20 m aft. RMS means root mean square. Wk is a frequency weighting used to estimate ride quality. Wing-root moments are changes from trim for one wing.</p>
+    <p>Open loop holds the elevator at trim. The two proportional–derivative (PD) controllers use different gains. The linear quadratic regulator (LQR) uses state feedback. Selecting the same controller on both sides swaps the reference and comparison.</p>
+    <p>Each record has 10 s of settling followed by 60 s scored at 100 Hz. The vertical gust standard deviation is 1.5 m/s. Both spectra use the Dryden length scale. The separate approach point omits high-lift and stall effects.</p>
+    <p>For each gust, the reduction is 100 × (reference − comparison) / reference. The bars show individual reductions, with zero at their common baseline. The scale changes between conditions. The pointwise 95% interval uses 5,000 bootstrap resamples of the 32 pairs. It covers variation across simulated gusts and excludes model uncertainty and adjustments for multiple comparisons.</p>
+    <a href="study.html#method">Controller models and limitations</a>
+  </details>
 </section>
 <section id="library"><div class="wrap">
-<div class="eyebrow">02 &nbsp; / &nbsp; More experiments</div><h2>GustLab library</h2>
-<p class="sub">Move from a single gust to 32 matched records, or compare the simulated spectra with measured wind.</p>
-<div class="shelves">
-<div><h3>Interactive labs</h3>
-<a href="aircraft.html#aircraft">Aircraft in turbulence</a>
-<a href="aircraft.html">Wing release in 3D</a>
-<a href="replay.html">Beam &amp; gust time histories</a></div>
-<div><h3>Controller study</h3>
-<a href="study.html#experiment">Flight conditions</a>
-<a href="study.html#evidence">Controller comparisons</a>
-<a href="study.html#review-studies">Sensitivity &amp; tradeoffs</a></div>
-<div><h3>Wind &amp; evidence</h3>
-<a href="study.html#psd">Gust spectra</a>
-<a href="study.html#observation">Measured wind</a>
-<a href="study.html#method">Model assumptions</a></div>
-<div><h3>References</h3>
-<a href="https://doi.org/10.5281/zenodo.20070499">Nafingalm wind data ↗</a>
-<a href="https://www.mathworks.com/help/aeroblks/drydenwindturbulencemodelcontinuous.html">Dryden model ↗</a>
-<a href="https://ntrs.nasa.gov/api/citations/20140011926/downloads/20140011926.pdf">NASA gust model study ↗</a></div>
-</div></div></section></main>
-<footer><div class="wrap">GustLab &nbsp; / &nbsp; Illustrative flight dynamics study · Aircraft performance has not been validated in flight.</div></footer>
+  <h2>GustLab library</h2>
+  <div class="shelves">
+    <div><h3>Replays</h3>
+      <a href="aircraft.html#aircraft">Aircraft in turbulence</a>
+      <a href="aircraft.html">Wing release in 3D</a>
+      <a href="replay.html">Beam and gust time histories</a>
+    </div>
+    <div><h3>Controller study</h3>
+      <a href="study.html#experiment">Flight conditions</a>
+      <a href="study.html#evidence">Paired results</a>
+      <a href="study.html#review-studies">Sensitivity and tradeoffs</a>
+    </div>
+    <div><h3>Model checks</h3>
+      <a href="study.html#validation">Gust spectra</a>
+      <a href="study.html#observation">Measured wind</a>
+      <a href="study.html#method">Model assumptions</a>
+    </div>
+    <div><h3>References</h3>
+      <a href="https://doi.org/10.5281/zenodo.20070499">Nafingalm wind data</a>
+      <a href="https://www.mathworks.com/help/aeroblks/drydenwindturbulencemodelcontinuous.html">Dryden model</a>
+      <a href="https://ntrs.nasa.gov/api/citations/20140011926/downloads/20140011926.pdf">NASA gust model study</a>
+    </div>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap">GustLab uses an illustrative aircraft model. These simulations have no flight-test validation.</div></footer>
 <script>
 /** Build an illustrative, unbranded transport mesh. x is forward and z is up. */
 function aircraftMesh() {
@@ -425,6 +565,23 @@ function aircraftMesh() {
 }
 
 
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const subtract = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+function projector(width, height, {az, el, zoom, distance, target}, heightScale = 1.8) {
+  const outward = [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)];
+  const right = [Math.sin(az), -Math.cos(az), 0];
+  const up = cross(right, outward);
+  const focal = Math.min(width * 1.11, height * heightScale) * zoom;
+  return point => {
+    const local = subtract(point, target);
+    const depth = distance - dot(local, outward);
+    const perspective = focal / depth;
+    return [width / 2 + dot(local, right) * perspective, height / 2 - dot(local, up) * perspective, depth];
+  };
+}
+
 // Resolve intersecting surfaces per pixel. A triangle drawn in order of its
 // center depth can obscure windows or cut a hole in a wing at oblique angles.
 function renderTransport(ctx, project, meshes) {
@@ -474,62 +631,71 @@ function renderTransport(ctx, project, meshes) {
 
 </script>
 <script>
-// Static projection of the same mesh used in the interactive aircraft viewer.
+// Both views use the replay mesh. The map holds the camera at trim.
 (() => {
-const canvas=document.getElementById('plane'),ctx=canvas.getContext('2d');
-const plane=aircraftMesh();
+  const canvas = document.getElementById('plane');
+  const ctx = canvas.getContext('2d');
+  if (!ctx || typeof aircraftMesh !== 'function' || typeof renderTransport !== 'function') {
+    canvas.hidden = true;
+    return;
+  }
 
-const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const subtract = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const plane = aircraftMesh();
+  const project = projector(1, 1, {az:.89, el:.36, zoom:1, target:[0,0,0], distance:66});
+  const points = plane.parts.flatMap(part => part.vertices.map(project));
+  const xs = points.map(p => p[0]), ys = points.map(p => p[1]);
+  const xMin = Math.min(...xs), yMin = Math.min(...ys);
+  const width = Math.max(...xs) - xMin, height = Math.max(...ys) - yMin;
 
-function projector(width, height, camera) {
-  const {az, el, zoom, distance} = camera;
-  const target=camera.target;
-  const outward = [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)];
-  const right = [Math.sin(az), -Math.cos(az), 0];
-  const up = cross(right, outward);
-  const focal = Math.min(width * 1.11, height * 1.8) * zoom;
-  return point => {
-    const local = subtract(point, target);
-    const depth = distance - dot(local, outward);
-    const perspective = focal / depth;
-    return [width / 2 + dot(local, right) * perspective, height / 2 - dot(local, up) * perspective, depth];
-  };
-}
+  function paint() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(3, Math.max(2, window.devicePixelRatio));
+    canvas.width = w*dpr;
+    canvas.height = h*dpr;
+    ctx.scale(dpr,dpr);
+    const scale = Math.min(.86*w/width, .79*h/height);
+    const left = w*.5 - scale*(xMin + width/2), top = h*.49 - scale*(yMin + height/2);
+    ctx.save();
+    ctx.translate(left,top);
+    ctx.scale(scale,scale);
+    renderTransport(ctx,project,plane.parts);
+    ctx.restore();
 
-function paint(){
- const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.max(2,window.devicePixelRatio);
- if(!w||!h)return;
- canvas.width=w*dpr; canvas.height=h*dpr;ctx.scale(dpr,dpr);
- const project=projector(w,h,{az:.89,el:.36,zoom:1,target:[0,0,0],distance:66});
- const xy=plane.parts.flatMap(part=>part.vertices.map(project));
- const xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]);
- const dx=Math.min(...xs),dy=Math.min(...ys),dw=Math.max(...xs)-dx,dh=Math.max(...ys)-dy;
- const scale=Math.min(.91*w/dw,.80*h/dh);
- const glow=ctx.createRadialGradient(w*.53,h*.5,0,w*.53,h*.5,w*.55);
- glow.addColorStop(0,'#184556');glow.addColorStop(1,'#0b203000');
- ctx.fillStyle=glow; ctx.fillRect(0,0,w,h);
- ctx.lineWidth=.7;
- for(let i=-6;i<=6;i++){
-    ctx.strokeStyle='#699ca62c';ctx.beginPath();
-    ctx.moveTo(w*.5+i*w/12,0);ctx.lineTo(w*.5+i*w/12,h);ctx.stroke();
-    ctx.beginPath();ctx.moveTo(0,h*.5+i*w/12);ctx.lineTo(w,h*.5+i*w/12);ctx.stroke();
- }
- ctx.strokeStyle='#7bf0ca54';
- for(const r of [.28,.37]){
-   ctx.setLineDash(r>.3?[2,6]:[]);
-   ctx.beginPath();ctx.arc(w*.5,h*.5,w*r,0,2*Math.PI);ctx.stroke();
- }
- ctx.setLineDash([]);
- for(const x of [w/12,w*11/12]) for (const y of [h/2-w/6,h/2+w/6]){
-   ctx.beginPath();ctx.moveTo(x-5,y);ctx.lineTo(x+5,y);ctx.moveTo(x,y-5);ctx.lineTo(x,y+5);ctx.stroke();
- }
- ctx.translate(w*.52-scale*(dx+dw/2),h*.49-scale*(dy+dh/2));ctx.scale(scale,scale);
- renderTransport(ctx,project,plane.parts);
-}
-new ResizeObserver(paint).observe(canvas);
-paint();
+    if (w < 385 || h < 155) return;
+    function label(point, text, x, y, color) {
+      const [u, v] = project(point);
+      const px = left + scale*u, py = top + scale*v;
+      ctx.fillStyle = color;
+      ctx.font = '500 13px "Segoe UI", sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = x < px ? 'left' : 'right';
+      const start = x + (x < px ? 1 : -1)*(ctx.measureText(text).width + 8);
+      ctx.fillText(text,x,y);
+      ctx.beginPath();
+      ctx.moveTo(start,y);
+      ctx.lineTo((px+start)/2,y);
+      ctx.lineTo(px,py);
+      ctx.strokeStyle = '#0b2030';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(px,py,3.5,0,Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle = '#0b2030';
+      ctx.stroke();
+    }
+    label([-16.8,3.5,.85], 'Elevator', 2, h*.20, '#ffbf78');
+    label([1,1.7,-.35], 'Wing root', w-2, h*.22, '#7bf0ca');
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(paint).observe(canvas);
+  else {
+    window.addEventListener('resize',paint);
+    paint();
+  }
 })();
 
 </script>
@@ -543,8 +709,12 @@ function compare(study, model, kind, h, v, base, candidate, metric) {
   const before = group(base), after = group(candidate);
   const column = study.metrics.indexOf(metric);
   if (column < 0 || !before || !after || base === candidate) throw Error('Invalid comparison');
+  if (!study.seeds.length || [before,after].some(rows => rows.length !== study.seeds.length)) {
+    throw Error('Incomplete paired gust records');
+  }
   const pairs = study.seeds.map((seed,i) => {
     const a = before[i][column], b = after[i][column];
+    if (![a,b].every(x => Number.isFinite(x) && x >= 0)) throw Error('Invalid simulation value');
     return {seed, a, b, reduction: a===0 ? null : 100*(a-b)/a};
   });
   const deltas = pairs.map(p=>p.reduction);
@@ -581,96 +751,260 @@ if (typeof module !== 'undefined') module.exports={compare,interval};
 </script>
 <script>
 (() => {
-const $=id=>document.getElementById(id);
-const controls=['base','trial','spectrum','structure','metric'];
-const modes={open:'Open loop',pd:'Baseline PD',tuned_pd:'Tuned PD',lqr:'LQR'};
-const metrics={
- rms_accel:'CG acceleration RMS',peak_accel:'Peak CG acceleration',
- seat_nose_rms:'Nose RMS',seat_aft_rms:'Aft RMS',
- comfort:'CG Wk RMS',seat_nose_comfort:'Nose Wk RMS',seat_aft_comfort:'Aft Wk RMS',
- wing_rms:'Wing root RMS',wing_peak:'Peak wing root moment',effort:'Elevator RMS'
-};
-const unit=m=>m.startsWith('wing')?'kN·m':m==='effort'?'°':'m/s²';
-const signed=(x,d=2)=>x==null?'—':(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(d)+'%';
-const number=x=>x.toLocaleString('en-US');
-const fmt=(x,m)=>x.toFixed(m.startsWith('wing')?1:3);
-let h=3000,v=200;
-let selected,results;
-for(const id of ['base','trial']) for(const [value,name] of Object.entries(modes)) $(id).add(new Option(name,value));
-for(const [value,name] of Object.entries(metrics)) if(value!=='effort') $('metric').add(new Option(name,value));
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const controls = ['base', 'trial', 'spectrum', 'structure', 'metric'];
+  const modes = {open:'Open loop', pd:'Baseline PD', tuned_pd:'Tuned PD', lqr:'LQR'};
+  const metrics = {
+    rms_accel:'CG acceleration RMS', peak_accel:'Peak CG acceleration',
+    seat_nose_rms:'Nose acceleration RMS', seat_aft_rms:'Aft acceleration RMS',
+    comfort:'CG Wk-weighted RMS', seat_nose_comfort:'Nose Wk-weighted RMS', seat_aft_comfort:'Aft Wk-weighted RMS',
+    wing_rms:'Wing-root moment RMS', wing_peak:'Peak wing-root moment', effort:'Elevator deflection RMS'
+  };
+  const unit = m => m.startsWith('wing') ? 'kN·m' : m === 'effort' ? '°' : 'm/s²';
+  const number = x => x.toLocaleString('en-US');
+  const fmt = (x,m) => x.toFixed(m.startsWith('wing') ? 1 : 3);
+  const tone = x => x > 0 ? 'gain' : x < 0 ? 'loss' : '';
+  const sign = x => x > 0 ? '+' : x < 0 ? '−' : '';
+  function percent(x,digits=2) {
+    const magnitude = Math.abs(x);
+    // Keep one significant digit when the default precision would turn a change into a tie.
+    if (magnitude && Number(magnitude.toFixed(digits)) === 0) return magnitude.toPrecision(1) + '%';
+    return magnitude.toFixed(digits) + '%';
+  }
+  const signed = (x,digits) => x == null ? '—' : sign(x) + percent(x,digits);
+  const describe = x => x == null ? 'Undefined' : x === 0 ? 'No change' : percent(x) + (x > 0 ? ' lower' : ' higher');
+  const position = c => number(c.h) + ' m · ' + c.v + ' m/s';
+  const data = window.study;
+  let selected, results, cells, columns, gridSize;
+  let index;
+  const settings = () => controls.map(id => $(id).value);
+  const read = (metric, [h,v]) => compare(data, $('spectrum').value, $('structure').value, h, v,
+                                          $('base').value, $('trial').value, metric);
 
-function read(m=$('metric').value,alt=h,spd=v) {
- return compare(study,$('spectrum').value,$('structure').value,alt,spd,$('base').value,$('trial').value,m);
-}
-function refresh() {
- const m=$('metric').value;
- results=study.grid.map(([alt,spd])=>read(m,alt,spd));
- $('map-title').textContent=metrics[m]+' · mean reduction';
- $('matrix').innerHTML='<span>Alt. (m)</span>'+study.grid.slice(0,5).map(p=>'<b>'+p[1]+'</b>').join('');
- $('approach').innerHTML='<span>Approach · 250 m / 75 m/s</span>';
- for (const [i,c] of results.entries()) {
-   const target=i===20?$('approach'):$('matrix');
-   if(i%5===0 && i<20)target.insertAdjacentHTML('beforeend','<span>'+number(c.h)+'</span>');
-   const cell=document.createElement('button');
-   cell.className='cell';
-   cell.textContent=signed(c.reduction,1);
-   cell.title=number(c.h)+' m / '+c.v+' m/s · '+signed(c.reduction)+' mean reduction';
-   cell.setAttribute('aria-label',cell.title);
-   const t=Math.min(1,Math.abs(c.reduction)/38);
-   const end=c.reduction>=0?[0,103,91]:[159,57,25];
-   cell.style.background='rgb('+end.map(x=>Math.round(243+(x-243)*t)).join(',')+')';
-   cell.style.color=t>.68?'white':'#071d29';
-   cell.addEventListener('click',()=>{h=c.h;v=c.v;inspect()});
-   target.appendChild(cell);
- }
- inspect();
-}
-function inspect() {
- const m=$('metric').value, a=modes[$('base').value],b=modes[$('trial').value];
- document.querySelectorAll('.cell').forEach((el,i)=>el.setAttribute('aria-pressed',String(results[i].h===h && results[i].v===v)));
- selected=results.find(c=>c.h===h && c.v===v);
- const c=selected, changes=c.pairs.map(p=>p.reduction), [lo,hi]=interval(changes);
- $('location').textContent=number(h)+' m  /  '+v+' m/s  ·  σw 1.5 m/s';
- $('score').innerHTML='<strong class="'+(c.reduction>=0?'gain':'loss')+'">'+Math.abs(c.reduction).toFixed(2)+'% '+(c.reduction>0?'lower':c.reduction<0?'higher':'change')+'</strong>'+
- '<p>'+metrics[m]+' with '+b+' vs '+a+'</p><p>95% interval for reduction &nbsp; '+signed(lo)+' to '+signed(hi)+'</p>';
- $('means').innerHTML=[[a,c.baseMean],[b,c.trialMean]].map(([name,val])=>'<div><span>'+name+'</span><b>'+fmt(val,m)+' <small>'+unit(m)+'</small></b></div>').join('');
- $('spread').innerHTML='<span class="gain">'+c.better+' lower</span><span>'+(32-c.better-c.worse)+' tied</span><span class="loss">'+c.worse+' higher</span>';
- const top=Math.max(0,...changes),bottom=Math.min(0,...changes), range=top-bottom||1;
- $('bars').style.setProperty('--zero',100*top/range+'%');
- $('bars').innerHTML=c.pairs.map(({seed,reduction:r})=>'<i title="Seed '+seed+' · '+signed(r)+'" style="top:'+100*(top-Math.max(0,r))/range+'%;height:'+100*Math.abs(r)/range+'%;background:'+(r>0?'#7bf0ca':'#ffaf8f')+'"></i>').join('');
- $('head').innerHTML='<tr><th>Measure</th><th>'+a+'</th><th>'+b+'</th><th>Mean reduction</th><th>Lower / 32</th></tr>';
- $('rows').innerHTML=study.metrics.map(k=>{
-   const r=read(k);
-   return '<tr class="'+(m===k?'current':'')+'"><td>'+metrics[k]+' ('+unit(k)+')</td><td>'+fmt(r.baseMean,k)+'</td><td>'+fmt(r.trialMean,k)+'</td><td class="'+(r.reduction>=0?'gain':'loss')+'">'+signed(r.reduction)+'</td><td>'+r.better+'</td></tr>';
- }).join('');
-}
-for(const id of controls) $(id).onchange=()=>{
- if($('base').value===$('trial').value) {
-   const other=id==='base'?'trial':'base';
-   $(other).value=$(id).dataset.previous;
- }
- for(const key of ['base','trial'])$(key).dataset.previous=$(key).value;
- refresh();
-};
-function reset(){
- h=3000;v=200;
- for(const id of controls)$(id).selectedIndex=0;
- $('trial').value='tuned_pd';
- $('trial').onchange();
-}
-$('reset').onclick=reset;
-$('print').onclick=()=>window.print();
-$('download').onclick=()=>{
- const meta=[h,v,1.5,...['spectrum','structure','base','trial','metric'].map(id=>$(id).value),unit($('metric').value)];
- const text=['altitude_m,speed_mps,sigma_mps,spectrum,structure,reference,comparison,metric,unit,seed,reference_value,comparison_value,reduction_pct',
- ...selected.pairs.map(p=>[...meta,p.seed,p.a,p.b,p.reduction].join(','))].join('\r\n');
- const a=document.createElement('a');
- a.href=URL.createObjectURL(new Blob(['\uFEFF'+text],{type:'text/csv;charset=utf-8'}));
- a.download='GustLab-'+meta.slice(0,-1).join('-')+'.csv';
- a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
-};
-reset();
+  function fillCell(cell, reduction) {
+    if (reduction == null) {
+      cell.style.background = '';
+      cell.style.color = '';
+      return;
+    }
+    const amount = Math.min(1, Math.abs(reduction)/38);
+    const end = reduction >= 0 ? [0,103,91] : [159,57,25];
+    const rgb = end.map(x => Math.round(243 + (x-243)*amount));
+    const [r,g,b] = rgb.map(x => x <= 10 ? x/3294.6 : ((x/255 + .055)/1.055)**2.4);
+    const luminance = .2126*r + .7152*g + .0722*b;
+    cell.style.background = 'rgb(' + rgb.join(',') + ')';
+    cell.style.color = luminance > .179 ? 'black' : 'white';
+  }
+
+  function buildMap() {
+    const grid = data.grid.slice(0,-1);
+    gridSize = grid.length;
+    const speeds = [...new Set(grid.map(p => p[1]))];
+    columns = speeds.length;
+    const matrix = $('matrix');
+    matrix.innerHTML = '<thead><tr><th scope="col" rowspan="2">Alt. (m)</th><th scope="colgroup" colspan="' +
+      columns + '">True airspeed (m/s)</th></tr><tr>' +
+      speeds.map(v => '<th scope="col">' + v + '</th>').join('') + '</tr></thead>';
+    const body = matrix.createTBody();
+    let row;
+    cells = data.grid.map(([h,v], i) => {
+      const button = document.createElement('button');
+      button.className = 'cell';
+      button.addEventListener('click', () => attempt(() => inspect(i)));
+      if (i === gridSize) {
+        $('approach').append('Approach · ' + number(h) + ' m · ' + v + ' m/s', button);
+      } else {
+        if (i % columns === 0) {
+          row = body.insertRow();
+          const altitude = document.createElement('th');
+          altitude.scope = 'row';
+          altitude.textContent = number(h);
+          row.append(altitude);
+        }
+        row.insertCell().append(button);
+        button.addEventListener('keydown', event => navigate(event,i));
+      }
+      return button;
+    });
+  }
+
+  function navigate(event,i) {
+    const col = i % columns;
+    const next = {
+      ArrowLeft: col ? i-1 : i, ArrowRight: col < columns-1 ? i+1 : i,
+      ArrowUp: i-columns, ArrowDown: i+columns, Home: i-col, End: i-col+columns-1
+    }[event.key];
+    if (next == null) return;
+    event.preventDefault();
+    if (next >= 0 && next < gridSize) {
+      cells[next].focus();
+      cells[next].click();
+    }
+  }
+
+  function refresh() {
+    const [base,trial,,,metric] = settings();
+    for (const id of ['base','trial']) $(id).dataset.previous = $(id).value;
+    results = data.grid.map(point => read(metric,point));
+    $('map-title').textContent = metrics[metric] + ' · mean reduction';
+    results.forEach((c,i) => {
+      const cell = cells[i];
+      cell.textContent = signed(c.reduction,1);
+      cell.classList.toggle('precise',cell.textContent.length > 6);
+      cell.title = (i === gridSize ? 'Approach · ' : '') + position(c) + ' · ' + describe(c.reduction);
+      cell.setAttribute('aria-label',cell.title);
+      fillCell(cell,c.reduction);
+    });
+    $('head').innerHTML = '<tr>' + ['Measure', modes[base], modes[trial], 'Mean reduction', 'Lower / ' + data.seeds.length]
+      .map(title => '<th scope="col">' + title + '</th>').join('') + '</tr>';
+    inspect(index);
+  }
+
+  function inspect(i) {
+    index = i;
+    selected = results[i];
+    const [base,trial,,,metric] = settings();
+    const a = modes[base], b = modes[trial];
+    const {pairs, reduction, baseMean, trialMean, better, worse} = selected;
+    cells.forEach((cell,j) => {
+      cell.setAttribute('aria-pressed', String(i === j));
+      cell.tabIndex = j === i || j === gridSize || (i === gridSize && j === 0) ? 0 : -1;
+    });
+    $('action-status').textContent = '';
+    $('location').textContent = position(selected) + ' · σw 1.5 m/s';
+    $('change').textContent = describe(reduction);
+    $('change').className = tone(reduction);
+    $('comparison').textContent = metrics[metric] + ' with ' + b + ' vs ' + a;
+    $('means').innerHTML = [[a,baseMean],[b,trialMean]].map(([name,val]) =>
+      '<div><span>' + name + '</span><b>' + fmt(val,metric) + ' <small>' + unit(metric) + '</small></b></div>').join('');
+    $('spread').innerHTML = '<span class="gain">' + better + ' lower</span><span>' + (pairs.length-better-worse) +
+      ' tied</span><span class="loss">' + worse + ' higher</span>';
+    $('seed').parentElement.hidden = $('reading').parentElement.hidden = reduction == null;
+    if (reduction == null) {
+      $('interval').textContent = 'A zero reference has no percentage reduction.';
+    } else {
+      const changes = pairs.map(p => p.reduction);
+      const [lo,hi] = interval(changes);
+      $('interval').textContent = '95% interval for reduction  ' + signed(lo) + ' to ' + signed(hi);
+      plotSeeds(changes);
+    }
+    $('measures').textContent = 'All measures at ' + position(selected);
+    $('rows').replaceChildren();
+    for (const m of data.metrics) {
+      const r = m === metric ? selected : read(m,data.grid[i]);
+      const row = $('rows').insertRow();
+      if (m === metric) row.className = 'current';
+      const heading = document.createElement('th');
+      heading.scope = 'row';
+      heading.textContent = metrics[m] + ' (' + unit(m) + ')';
+      row.append(heading);
+      row.insertCell().textContent = fmt(r.baseMean,m);
+      row.insertCell().textContent = fmt(r.trialMean,m);
+      const delta = row.insertCell();
+      delta.className = tone(r.reduction);
+      delta.textContent = signed(r.reduction);
+      row.insertCell().textContent = r.better;
+    }
+  }
+
+  function plotSeeds(values) {
+    const top = Math.max(0,...values), bottom = Math.min(0,...values);
+    const range = top-bottom || 1;
+    const bars = $('bars');
+    bars.style.setProperty('--zero',100*top/range + '%');
+    bars.replaceChildren(...values.map(value => {
+      const bar = document.createElement('i');
+      bar.style.top = 100*(top-Math.max(0,value))/range + '%';
+      bar.style.height = 100*Math.abs(value)/range + '%';
+      bar.className = tone(value);
+      return bar;
+    }));
+    readSeed();
+  }
+
+  function readSeed() {
+    const i = $('seed').valueAsNumber;
+    const pair = selected.pairs[i];
+    const text = 'Seed ' + pair.seed + ' · ' + describe(pair.reduction);
+    $('reading').textContent = text;
+    $('seed').setAttribute('aria-valuetext',text);
+    $('bars').querySelector('.active')?.classList.remove('active');
+    $('bars').children[i].classList.add('active');
+  }
+
+  function reset() {
+    index = data.grid.findIndex(([h,v]) => h === 3000 && v === 200);
+    for (const id of controls) $(id).selectedIndex = 0;
+    $('trial').value = 'tuned_pd';
+    $('seed').value = 0;
+    refresh();
+  }
+
+  function exportPairs() {
+    const [base,trial,spectrum,structure,metric] = settings();
+    const meta = [selected.h,selected.v,1.5,spectrum,structure,base,trial,metric,unit(metric)];
+    const csv = ['altitude_m,speed_mps,sigma_mps,spectrum,structure,reference,comparison,metric,unit,seed,reference_value,comparison_value,reduction_pct',
+      ...selected.pairs.map(p => [...meta,p.seed,p.a,p.b,p.reduction].join(','))].join('\r\n');
+    const link = document.createElement('a');
+    link.download = 'GustLab-' + meta.slice(0,-1).join('-') + '.csv';
+    link.href = URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
+    try { link.click(); }
+    finally { setTimeout(() => URL.revokeObjectURL(link.href),1000); }
+    $('action-status').textContent = 'CSV prepared for ' + position(selected) + ' · ' + metrics[metric] + ' · 32 pairs.';
+  }
+
+  function attempt(action) {
+    try { action(); }
+    catch (error) {
+      console.error('Flight map unavailable',error);
+      $('failure').hidden = false;
+      $('experiment').hidden = true;
+    }
+  }
+
+  $('retry').onclick = () => location.reload();
+  $('reset').onclick = () => attempt(reset);
+  $('seed').oninput = readSeed;
+  $('print').onclick = () => window.print();
+  $('download').onclick = () => {
+    try { exportPairs(); }
+    catch (error) {
+      console.error(error);
+      $('action-status').textContent = 'Could not prepare the CSV. Reload the map and try again.';
+    }
+  };
+  for (const id of controls) $(id).onchange = () => attempt(() => {
+    if ($('base').value === $('trial').value) {
+      const other = id === 'base' ? 'trial' : 'base';
+      $(other).value = $(id).dataset.previous;
+    }
+    refresh();
+  });
+
+  attempt(() => {
+    if (!data || data.seeds.length !== 32 || data.seeds.some((s,i) => s !== 1000+i) ||
+        data.grid.length !== 21 || !data.grid.every(p => p.length === 2 && p.every(Number.isFinite)) ||
+        data.metrics.length !== Object.keys(metrics).length || !Object.keys(metrics).every(k => data.metrics.includes(k))) {
+      throw Error('Expected the complete GustLab flight map dataset');
+    }
+    for (const id of ['base','trial']) {
+      for (const [key,name] of Object.entries(modes)) $(id).add(new Option(name,key));
+    }
+    for (const [key,name] of Object.entries(metrics)) {
+      // Open loop has zero elevator deflection. Keep its absolute values in the table.
+      if (key !== 'effort') $('metric').add(new Option(name,key));
+    }
+    $('seed').max = data.seeds.length - 1;
+    $('first').textContent = data.seeds[0];
+    $('last').textContent = data.seeds.at(-1);
+    buildMap();
+    reset();
+    $('experiment').hidden = false;
+  });
+  $('loading').hidden = true;
 })();
 
 </script>
-</body></html>
+</body>
+</html>
