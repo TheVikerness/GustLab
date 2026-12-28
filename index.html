@@ -1195,7 +1195,7 @@ footer { padding:22px 0; font-size:14px; color:var(--muted) }
 <script>
 window.addEventListener('load', () => {
   const status = document.getElementById('loading');
-  if (!status.hidden) status.textContent = 'The map could not start. Restore the map files and reload this page.';
+  if (status && !status.hidden) status.textContent = 'The map could not start. Restore the map files and reload this page.';
 });
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20fill%3D%22%230b2030%22%20rx%3D%226%22/%3E%3Cpath%20d%3D%22M2%2020H9L14%209L19%2027L24%2016H34%22%20stroke%3D%22%23ffdf28%22%20fill%3D%22none%22%20stroke-width%3D%223.5%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
@@ -1268,7 +1268,7 @@ window.addEventListener('load', () => {
             <figcaption>Mean reduction per gust · Select a position</figcaption>
             <dl id="seat-readings" aria-label="Select a cabin position"></dl>
           </figure>
-          <p class="conditions-note">Tuned PD vs open loop · 32 simulated gusts<br>Rigid · Dryden · 3,000 m · 200 m/s · σ<sub>w</sub> 1.5 m/s</p>
+          <p class="conditions-note">Tuned PD vs open loop · 32 simulated gusts<br>Rigid · Dryden · 3,000 m · 200 m/s · σ<sub>w</sub> <span data-sigma-mps>1.5</span> m/s</p>
           <a class="experiment-link" id="seat-lab" href="lab.html#aft">Replay this seat</a>
           <a href="#compare" id="seat-link">Inspect aft acceleration</a>
         </div>
@@ -1283,7 +1283,7 @@ window.addEventListener('load', () => {
             <div id="peak-bars" aria-hidden="true"></div>
             <div class="peak-key"><span>Lower peak</span><span id="peak-exception"></span></div>
           </figure>
-          <p class="conditions-note">Tuned PD vs open loop · 32 simulated gusts<br>Rigid · Dryden · 3,000 m · 200 m/s · σ<sub>w</sub> 1.5 m/s</p>
+          <p class="conditions-note">Tuned PD vs open loop · 32 simulated gusts<br>Rigid · Dryden · 3,000 m · 200 m/s · σ<sub>w</sub> <span data-sigma-mps>1.5</span> m/s</p>
           <a class="experiment-link" href="lab.html#1004">Replay gust 1004</a>
           <a href="#compare" id="peak-link">Inspect the higher peak</a>
         </div>
@@ -1401,7 +1401,7 @@ window.addEventListener('load', () => {
             <span>True airspeed (m/s)</span>
             <div id="speeds" role="group" aria-label="True airspeed in metres per second"></div>
           </div>
-          <p id="wave-help" class="small">Each line joins five speeds for one gust. Seeds 1000 to 1031 run from front to back. Drag to rotate or pick a point. Mean grid includes approach.</p>
+          <p id="wave-help" class="small">Each line joins five speeds for one gust. Seeds 1000 to 1031 run from front to back in the initial view. Drag to rotate or pick a point. <button type="button" id="grid-guide">Compare all 21 means in the grid →</button></p>
         </div>
         <div id="grid-view">
         <div class="key" aria-label="Cell color scale">
@@ -1417,7 +1417,7 @@ window.addEventListener('load', () => {
         <dl class="conditions">
           <div><dt>Altitude</dt><dd><span id="altitude"></span> <small>m</small></dd></div>
           <div><dt>Airspeed</dt><dd><span id="speed"></span> <small>m/s</small></dd></div>
-          <div><dt>Gust σ<sub>w</sub></dt><dd>1.5 <small>m/s</small></dd></div>
+          <div><dt>Gust σ<sub>w</sub></dt><dd><span data-sigma-mps>1.5</span> <small>m/s</small></dd></div>
         </dl>
         <div id="score" role="status" aria-atomic="true">
           <strong id="change"></strong>
@@ -1471,7 +1471,7 @@ window.addEventListener('load', () => {
     <summary>How to read the results</summary>
     <p>The aircraft model uses vertical acceleration at the center of gravity (CG) and at two cabin positions, 20 m forward and 20 m aft. RMS means root mean square. Wk is a frequency weighting used to estimate ride quality. Wing-root moments are changes from trim for one wing.</p>
     <p>Open loop holds the elevator at trim. The two proportional–derivative (PD) controllers use different gains. The linear quadratic regulator (LQR) uses state feedback. Use Swap to reverse the comparison.</p>
-    <p>Each record has 10 s of settling followed by 60 s scored at 100 Hz. The vertical gust standard deviation is 1.5 m/s. Both spectra use the Dryden length scale. The separate approach point omits high-lift and stall effects.</p>
+    <p>Each record has 10 s of settling followed by 60 s scored at 100 Hz. The vertical gust standard deviation is <span data-sigma-mps>1.5</span> m/s. Both spectra use the Dryden length scale. The separate approach point omits high-lift and stall effects.</p>
     <p>In 3D waves, depth orders the gusts by seed. The curves between speeds are visual guides. For each gust, the reduction is 100 × (reference − comparison) / reference. Elevator reduction is reference minus comparison in degrees. Cell colors saturate at ±38% or ±0.5°. The bars show individual reductions, with zero at their common baseline. The bar scale changes between conditions. The pointwise 95% interval uses 5,000 bootstrap resamples of the 32 pairs. It covers variation across simulated gusts and excludes model uncertainty and adjustments for multiple comparisons.</p>
     <a href="lab.html#challenge">Try the controller challenge</a>
     <a href="study.html#method">Controller models and limitations</a>
@@ -2784,6 +2784,39 @@ function createDust(plane,{skin,wings}) {
 <script>
 const mean = xs => xs.reduce((a,b)=>a+b,0)/xs.length;
 
+// Check the complete map once, including groups reached only by a deep link.
+// The standalone comparison functions below also support smaller studies.
+function isMapStudy(study, metrics, modes) {
+  const {seeds, grid, groups, metrics:columns} = study ?? {};
+  if (!Array.isArray(seeds) || seeds.length !== 32 || !Array.isArray(grid) || grid.length !== 21 ||
+      !Array.isArray(columns) || columns.length !== metrics.length || !metrics.every(m => columns.includes(m)) ||
+      !groups || typeof groups !== 'object') return false;
+  for (let i=0; i<seeds.length; i++) if (seeds[i] !== 1000+i) return false;
+
+  const points = new Set();
+  for (const pair of grid) {
+    if (!Array.isArray(pair) || pair.length !== 2 || !Number.isFinite(pair[0]) || !Number.isFinite(pair[1])) return false;
+    const point = pair.join('/');
+    if (points.has(point)) return false;
+    points.add(point);
+    for (const model of ['dryden','von_karman']) {
+      for (const kind of ['rigid','flexible']) {
+        for (const mode of modes) {
+          const rows = groups[[model,kind,point,mode].join('/')];
+          if (!Array.isArray(rows) || rows.length !== seeds.length) return false;
+          for (const row of rows) {
+            if (!Array.isArray(row) || row.length !== columns.length) return false;
+            for (const value of row) if (!Number.isFinite(value) || value < 0) return false;
+          }
+        }
+      }
+    }
+  }
+  // The last point is the separate approach case. Each other row shares five speeds.
+  return points.has('3000/200') && grid.slice(0,-1).every(([h,v],i) =>
+    h === grid[i-i%5][0] && v === grid[i%5][1]);
+}
+
 // Each row is one held-out gust record. Keep the same seed in both arms.
 function compare(study, model, kind, h, v, base, candidate, metric, absoluteUnits=false) {
   const group = id => study.groups[[model,kind,h,v,id].join('/')];
@@ -2828,7 +2861,7 @@ function interval(values,n=5000) {
   }
   return [quantile(.025),quantile(.975)];
 }
-if (typeof module !== 'undefined') module.exports={compare,interval};
+if (typeof module !== 'undefined') module.exports={compare,interval,isMapStudy};
 
 </script>
 <script>
@@ -2917,8 +2950,15 @@ function createMeasureOrbit(orbit,measure,toggle) {
   }
   toggle.onclick = () => { paused = !paused; sync(); };
   motion.onchange = () => { paused=motion.matches; sync(); };
-  // Pause only when the pointer moves onto a target. An orbit crossing
-  // a stationary pointer should keep going, even after a touch has ended.
+  // Mouse hover is temporary. Touch has no hover phase, so hold the target
+  // from first contact until the user explicitly restarts rotation.
+  orbit.onpointerdown = event => {
+    if (event.pointerType==='touch' && event.target.closest('button')) {
+      held=null;
+      paused=true;
+      sync();
+    } else freeze();
+  };
   orbit.onpointermove = event => {
     const hovering = event.pointerType === 'mouse' ? event.target.closest('button') : null;
     if (held !== hovering) { held = hovering; sync(); }
@@ -2926,7 +2966,7 @@ function createMeasureOrbit(orbit,measure,toggle) {
   orbit.onpointerout = event => {
     if (held && !held.contains(event.relatedTarget)) { held=null; sync(); }
   };
-  for (const type of ['pointerdown','pointerup','pointercancel','focusin','focusout']) {
+  for (const type of ['pointerup','pointercancel','focusin','focusout']) {
     orbit.addEventListener(type,freeze);
   }
   document.addEventListener('visibilitychange',sync);
@@ -2959,21 +2999,29 @@ function createMeasureOrbit(orbit,measure,toggle) {
 // A shared set of SVG dots changes position and scale as each finding comes into view.
 function createResultReader() {
   const root = document.getElementById('study');
-  const stage = root.querySelector('.study-stage');
+  const stage = root?.querySelector('.study-stage');
+  if (!stage) return null;
   const buttons = [...stage.querySelectorAll('.study-nav button')];
   const orbit = root.querySelector('#measure-orbit');
   const measure = document.getElementById('metric');
   const plot = stage.querySelector('.study-plot');
   const summary = stage.querySelector('.study-copy');
+  const spin = document.getElementById('spin');
+  const dots = root.querySelector('#study-dots');
+  const labels = root.querySelector('#study-labels');
+  // The comparison map is usable on its own if the optional reading views
+  // are absent or incomplete. Check before registering any handlers.
+  const required = ['#study-title','#study-case','.study-step','.study-value','.study-explanation'];
+  if (buttons.length!==4 || !measure || !spin || !dots || !labels || !summary ||
+      !plot?.querySelector('figcaption') || !orbit?.querySelector('#spokes') ||
+      !orbit.querySelector('#course') || typeof createMeasureOrbit!=='function' ||
+      required.some(selector=>!root.querySelector(selector))) return null;
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const detail = document.createElement('span');
   detail.className='sr-only';
   plot.prepend(detail);
   summary.setAttribute('aria-atomic','true');
-  const spin = document.getElementById('spin');
   let dial;
-  const dots = root.querySelector('#study-dots');
-  const labels = root.querySelector('#study-labels');
   const svg = (name, attrs) => {
     const el = document.createElementNS('http://www.w3.org/2000/svg', name);
     for (const [key,value] of Object.entries(attrs)) el.setAttribute(key,value);
@@ -2989,6 +3037,9 @@ function createResultReader() {
   let model, active=-1, visible=false;
   const dot = (index,x,y,color,scale=1) => {
     const circle=points[index];
+    // Restore pooled marks when another view reuses them.
+    if (scale===0) circle.setAttribute('visibility','hidden');
+    else circle.removeAttribute('visibility');
     circle.style.setProperty('--position','translate('+x+'px,'+y+'px)');
     circle.style.transform='var(--position) scale('+scale+')';
     circle.style.fill=color;
@@ -3135,6 +3186,13 @@ function createResultReader() {
       top:scrollY+root.getBoundingClientRect().top+travel*i/(buttons.length-1),behavior:'instant'
     });
   }
+  stage.addEventListener('keydown',event=>{
+    if (event.key!=='Escape' || event.defaultPrevented || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || event.isComposing) return;
+    if (orbit.contains(event.target) || event.target===spin) {
+      buttons[3].focus({preventScroll:true});
+    }
+  });
   buttons.forEach((button,i)=>{
     button.onclick=event=>{
       select(i);
@@ -3192,6 +3250,7 @@ function createResultReader() {
 window.createControllerLoop = function createControllerLoop() {
   const rail = document.getElementById('controllers');
   const toggle = document.getElementById('loop-toggle');
+  if (!rail || !toggle || !window.IntersectionObserver) return;
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
   const buttons = Array.from(rail.children);
   let paused = false;
@@ -3242,8 +3301,11 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
   'use strict';
   const $ = id => document.getElementById(id);
   const canvas = $('surface');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas?.getContext?.('2d');
   if (!ctx || !window.ResizeObserver) return;
+  // Missing wave controls should leave the existing mean grid usable.
+  if (!['waves','views','show-waves','show-grid','grid-view','wave-altitude','scan',
+        'speeds','wave-home','zoom-in','zoom-out','seed','metric'].every($)) return;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const rows = grid.slice(0,-1);
   const speeds = [...new Set(rows.map(p => p[1]))];
@@ -3253,6 +3315,9 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
   const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
   let points, seed, point, lineLabel, samples, low, high, lastGridPoint;
   let yaw, tilt, zoom, drag, hits = [], frame, entered = false, start, highlight;
+  let inView = !window.IntersectionObserver;
+  let drawnWidth, drawnHeight, drawnYaw;
+  const visible = () => inView && !document.hidden && !$('waves').hidden;
   const scan = $('scan');
   let timer;
   function stop() {
@@ -3269,7 +3334,14 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
     timer = setInterval(advance,1100);
     advance();
   };
-  document.addEventListener('visibilitychange',stop);
+  function suspend() {
+    stop();
+    if (frame) cancelAnimationFrame(frame);
+    frame = 0;
+    hits = [];
+    drag = null;
+  }
+  document.addEventListener('visibilitychange',() => document.hidden ? suspend() : schedule());
   $('seed').addEventListener('input',stop);
   function home() {
     yaw = -.46;
@@ -3278,12 +3350,13 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
     schedule();
   }
   function schedule() {
-    if (!frame && !$('waves').hidden) frame = requestAnimationFrame(draw);
+    if (!frame && visible()) frame = requestAnimationFrame(draw);
     $('zoom-out').disabled = zoom <= .72;
     $('zoom-in').disabled = zoom >= 1.6;
   }
   function show(waves) {
-    stop();
+    if (waves) stop();
+    else suspend();
     $('waves').hidden = !waves;
     $('grid-view').hidden = waves;
     $('show-waves').setAttribute('aria-pressed',String(waves));
@@ -3334,16 +3407,25 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
 
   function draw(time) {
     frame = 0;
+    if (!visible() || !samples || !rows[point]) return;
     const w = canvas.clientWidth, h = canvas.clientHeight;
-    if (!w || !h || !samples || !rows[point] || $('waves').hidden) return;
+    if (!w || !h) return;
     const dpr = Math.min(devicePixelRatio,2);
     if (canvas.width !== Math.round(w*dpr) || canvas.height !== Math.round(h*dpr)) {
       canvas.width = Math.round(w*dpr);
       canvas.height = Math.round(h*dpr);
     }
     ctx.setTransform(dpr,0,0,dpr,0,0);
+    const style = getComputedStyle(canvas);
+    const color = name => style.getPropertyValue('--wave-'+name).trim();
+    const bg = color('bg'), gridColor = color('grid');
+    const labels = color('label'), activeColor = color('active');
+    const outline = color('outline') || '#101923';
     ctx.clearRect(0,0,w,h);
+    ctx.fillStyle = bg || '#030508';
+    ctx.fillRect(0,0,w,h);
     const intro = reduced.matches || !start ? 1 : clamp((time-start)/1050,0,1);
+    if (intro === 1) start = 0;
     // Change emphasis on playback without interpolating the simulated values.
     const emphasis = reduced.matches || !highlight ? 1 : clamp((time-highlight)/275,0,1);
     const angle = yaw - .22*(1-intro)**3;
@@ -3352,25 +3434,26 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
     const span = w < 440 ? .78 : .61;
     const project = (x,y,z) => {
       const a = x*cos + z*sin, b = z*cos - x*sin;
-      const r = 6/(6 - (b*depth + y*rise));
-      return [a*r,(b*rise - y*depth)*r];
+      const distance = 6 - (b*depth + y*rise);
+      const r = 6/distance;
+      return [a*r,(b*rise - y*depth)*r,distance];
     };
     const box = [-1,1].flatMap(x => [-span,span].flatMap(y => [-.6,.6].map(z => project(x,y,z))));
     const xs = box.map(p=>p[0]), ys = box.map(p=>p[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const u = (w-(w<440?58:103))/(x1-x0)*zoom, v = (h-68)/(y1-y0)*zoom;
     const at = (k,value,j) => {
-      const [x,y] = project(2*k/(speeds.length-1)-1,span*(2*(value-low)/(high-low)-1),.6-1.2*j/(samples.length-1));
-      return [w*.53+u*(x-(x0+x1)/2),h*.51+v*(y-(y0+y1)/2)];
+      const [x,y,distance] = project(2*k/(speeds.length-1)-1,span*(2*(value-low)/(high-low)-1),.6-1.2*j/(samples.length-1));
+      return [w*.53+u*(x-(x0+x1)/2),h*.51+v*(y-(y0+y1)/2),distance];
     };
     function stroke(coords,color,width=1) {
       ctx.beginPath();
-      for (const p of coords) ctx.lineTo(...p);
+      for (const [x,y] of coords) ctx.lineTo(x,y);
       ctx.strokeStyle = color;
       ctx.lineWidth = width;
       ctx.stroke();
     }
-    function label(str,x,y,color='#aec1da',align='left') {
+    function label(str,x,y,color=labels || '#aec1da',align='left') {
       ctx.textAlign = align;
       ctx.fillStyle = color;
       ctx.fillText(str,x,y);
@@ -3380,24 +3463,32 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
     const axis = 'Reduction ('+symbol+')';
     const stacked = ctx.measureText(axis+lineLabel).width + 15 > w;
     label(axis,1,14);
-    label(lineLabel,w-1,stacked ? 32 : 14,'#ffdf58','right');
+    label(lineLabel,w-1,stacked ? 32 : 14,activeColor || '#ffdf58','right');
     const back = samples.length-1, right = speeds.length-1;
     for (let k=0;k<=right;k++) {
-      stroke([at(k,0,0),at(k,0,back)],'#304057');
+      stroke([at(k,0,0),at(k,0,back)],gridColor || '#304057');
     }
-    for (let j=0;j<=back;j+=4) stroke([at(0,0,j),at(right,0,j)],'#213349');
-    stroke([at(0,low,back),at(0,high,back),at(right,high,back)],'#465875');
-    stroke([at(0,0,0),at(right,0,0)],'#627695');
+    for (let j=0;j<=back;j+=4) stroke([at(0,0,j),at(right,0,j)],gridColor || '#213349');
+    stroke([at(0,low,back),at(0,high,back),at(right,high,back)],gridColor || '#465875');
+    stroke([at(0,0,0),at(right,0,0)],gridColor || '#627695');
 
     const column = speeds.indexOf(rows[point][1]);
     hits = [];
-    const paths = samples.map((line,j)=>line.map((value,k)=>at(k,value,j)));
-    function trace(j,active) {
-      const line = paths[j];
+    drawnWidth = w;
+    drawnHeight = h;
+    drawnYaw = angle;
+    // Paint far to near by mean camera distance, with the selected gust overlaid.
+    // Carry the original gust index through sorting so picks still select the right seed.
+    const paths = samples.map((values,j) => {
+      const line = values.map((value,k)=>at(k,value,j));
+      const distance = line.reduce((sum,p)=>sum+p[2],0)/line.length;
+      return {j,line,distance};
+    });
+    function trace({j,line},active) {
       const t = 1-j/back;
-      const color = active ? '#ffdf48' : 'hsl('+(248-55*t)+' 91% '+(73+10*t)+'%)';
+      const color = active ? activeColor || '#ffdf48' : 'hsl('+(248-55*t)+' 91% '+(73+10*t)+'%)';
       ctx.beginPath();
-      ctx.moveTo(...line[0]);
+      ctx.moveTo(line[0][0],line[0][1]);
       // Horizontal tangents keep the guides within each interval's endpoints.
       for (let k=1;k<line.length;k++) {
         const [a,b] = line[k-1], [x,y] = line[k];
@@ -3409,8 +3500,10 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
       ctx.globalAlpha = active ? .55+.45*emphasis : .45+.42*t;
       ctx.stroke();
       if (!active) {
-        ctx.lineTo(...at(right,0,j));
-        ctx.lineTo(...at(0,0,j));
+        for (const k of [right,0]) {
+          const [x,y] = at(k,0,j);
+          ctx.lineTo(x,y);
+        }
         ctx.globalAlpha = .018;
         ctx.fillStyle = color;
         ctx.fill();
@@ -3428,26 +3521,28 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
         ctx.arc(x,y,selected?5:active?3:1.4,0,Math.PI*2);
         ctx.fillStyle = color;
         ctx.fill();
-        if (active) { ctx.lineWidth = 1.4; ctx.strokeStyle='#101923'; ctx.stroke(); }
+        if (active) { ctx.lineWidth = 1.4; ctx.strokeStyle=outline; ctx.stroke(); }
       });
     }
-    for (let j=back;j>=0;j--) if (j!==seed) trace(j,false);
-    trace(seed,true);
+    const selected = paths[seed];
+    paths.sort((a,b)=>b.distance-a.distance);
+    for (const path of paths) if (path!==selected) trace(path,false);
+    trace(selected,true);
     for (let k=0;k<=right;k++) {
       const [x,y] = at(k,0,0);
       const baseline = y+(high===0 ? -8 : 17);
-      ctx.fillStyle='#0a111c';
+      ctx.fillStyle=bg || '#0a111c';
       ctx.fillRect(x-13,baseline-12,26,15);
-      label(speeds[k],x,baseline,'#c8d7ea','center');
+      label(speeds[k],x,baseline,labels || '#c8d7ea','center');
     }
     const edge = angle<0 ? 0 : back;
     for (const value of [high,low]) {
       const [x,y] = at(0,value,edge);
       const text = Number(value.toPrecision(3))+symbol;
       const tx = Math.max(0,x-ctx.measureText(text).width-6);
-      ctx.fillStyle='#0a111c';
+      ctx.fillStyle=bg || '#0a111c';
       ctx.fillRect(tx-1,y-12,ctx.measureText(text).width+2,16);
-      label(text,tx,y,'#b5c6e2');
+      label(text,tx,y,labels || '#b5c6e2');
     }
     if (intro < 1 || emphasis < 1) schedule();
   }
@@ -3470,6 +3565,7 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
     if (e.button || !e.isPrimary) return;
     stop();
     canvas.setPointerCapture(e.pointerId);
+    if (start && drawnYaw != null) yaw = drawnYaw;
     drag = {x:e.clientX,y:e.clientY,yaw,tilt,id:e.pointerId};
     start = 0;
   };
@@ -3483,11 +3579,13 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
     if (e.pointerId !== drag?.id) return;
     const click = !drag.moved;
     drag = null;
-    if (!click) return;
+    if (!click || !hits.length || !visible()) return;
     const rect = canvas.getBoundingClientRect();
+    // Until a resize frame is painted, the browser stretches the previous bitmap.
+    const sx = rect.width/drawnWidth, sy = rect.height/drawnHeight;
     let nearest, dist = e.pointerType==='touch'?22:14;
     for (const p of hits) {
-      const d = Math.hypot(p.x+rect.left-e.clientX,p.y+rect.top-e.clientY);
+      const d = Math.hypot(p.x*sx+rect.left-e.clientX,p.y*sy+rect.top-e.clientY);
       if (d <= dist) { dist = d; nearest = p; }
     }
     if (nearest) choose(first(rows[point][0],speeds[nearest.k]),nearest.j);
@@ -3495,14 +3593,15 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
   canvas.onlostpointercapture = e => { if (e.pointerId === drag?.id) drag = null; };
   new ResizeObserver(schedule).observe(canvas);
   if (window.IntersectionObserver) {
-    new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) stop();
-      if (entry.isIntersecting && !entered) {
+    new IntersectionObserver(entries => {
+      inView = entries.at(-1).isIntersecting;
+      if (!inView) return suspend();
+      if (!entered) {
         entered = true;
         start = performance.now();
-        schedule();
       }
-    },{threshold:.25}).observe(canvas);
+      schedule();
+    }).observe(canvas);
   }
   home();
   show(true);
@@ -3541,7 +3640,8 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
   const describe = (x,metric) => x == null ? 'Undefined' : x === 0 ? 'No change' : magnitudeText(x,metric) + (x > 0 ? ' lower' : ' higher');
   const position = c => number(c.h) + ' m · ' + c.v + ' m/s';
   const data = window.study;
-  const reader = typeof createResultReader === 'function' ? createResultReader() : null;
+  const sigma = Number.isFinite(data?.sigma_mps) && data.sigma_mps >= 0 ? data.sigma_mps : 1.5;
+  let reader;
   let selected, results, cells, columns, gridSize;
   let index, loopUpdate, waves;
   let persist = false, lastSearch = location.search;
@@ -3549,13 +3649,30 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
   const read = (metric, [h,v]) => compare(data, $('spectrum').value, $('structure').value, h, v,
                                           $('base').value, $('trial').value, metric, metric === 'effort');
 
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text != null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function columnHeadings(thead, titles) {
+    const row = element('tr');
+    for (const title of titles) {
+      const th = element('th',title);
+      th.scope = 'col';
+      row.append(th);
+    }
+    thead.replaceChildren(row);
+  }
+
   function comparisonURL() {
     const url = new URL(location.href);
     for (const id of controls) url.searchParams.set(id,$(id).value);
     url.searchParams.set('altitude', selected.h);
     url.searchParams.set('speed', selected.v);
     url.searchParams.set('seed', data.seeds[$('seed').valueAsNumber]);
-    url.searchParams.set('view', $('waves').hidden ? 'grid' : 'waves');
+    url.searchParams.set('view', waves && !$('waves').hidden ? 'waves' : 'grid');
     if (filter !== 'all') url.searchParams.set('family',filter);
     else url.searchParams.delete('family');
     return url;
@@ -3578,7 +3695,7 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
   function restoreComparison() {
     persist = false;
     const params = new URLSearchParams(location.search);
-    filter = [...$('families').children].find(button => button.value === params.get('family'))?.value || 'all';
+    filter = familyButtons.find(button => button.value === params.get('family'))?.value || 'all';
     for (const id of controls) {
       const value = params.get(id);
       const fallback = id === 'trial' ? 'tuned_pd' : $(id).options[0].value;
@@ -3654,19 +3771,19 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
     });
     $('copy-comparison').onclick = copyComparison;
     $('manual-link').onclick = () => $('manual-link').select();
-    $('action-status').insertAdjacentHTML('afterend', `
+    $('action-status')?.insertAdjacentHTML('afterend', `
       <details id="gust-table">
         <summary>Individual gust values</summary>
         <div role="region" aria-label="Individual gust values" tabindex="0"><table>
           <caption></caption><thead></thead><tbody></tbody>
         </table></div>
       </details>`);
-    $('wave-help').innerHTML = 'Each line joins five speeds for one gust. Seeds 1000 to 1031 run from front to back. Drag to rotate or pick a point. <button type="button" id="grid-guide">Compare all 21 means in the grid →</button>';
-    $('grid-guide').onclick = () => {
+    $('grid-guide')?.addEventListener('click', () => {
       $('show-grid').click();
       $('show-grid').focus();
-    };
+    });
     const panels = $('compare').querySelector('.panels');
+    if (!panels || !$('views') || !window.HTMLDialogElement?.prototype.showModal) return;
     $('views').insertAdjacentHTML('afterend','<button id="expand-map" type="button" aria-haspopup="dialog">Expand</button>');
     panels.insertAdjacentHTML('afterend', `
       <dialog id="map-dialog" aria-label="Expanded flight map">
@@ -3686,12 +3803,18 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
   }
 
   function updateGustTable(a,b,metric) {
-    const table = $('gust-table').querySelector('table');
+    const table = $('gust-table')?.querySelector('table');
+    if (!table) return;
     table.caption.textContent = metrics[metric]+' ('+unit(metric)+') · '+position(selected);
-    table.tHead.innerHTML = '<tr>'+['Seed',a,b,'Reduction'].map(name => '<th scope="col">'+name+'</th>').join('')+'</tr>';
-    table.tBodies[0].innerHTML = selected.pairs.map(p =>
-      '<tr><th scope="row">'+p.seed+'</th><td>'+fmt(p.a,metric)+'</td><td>'+fmt(p.b,metric)+
-      '</td><td class="'+tone(p.reduction)+'">'+signed(p.reduction,metric)+'</td></tr>').join('');
+    columnHeadings(table.tHead,['Seed',a,b,'Reduction']);
+    table.tBodies[0].replaceChildren(...selected.pairs.map(p => {
+      const row = element('tr');
+      const seed = element('th',p.seed);
+      seed.scope = 'row';
+      row.append(seed, element('td',fmt(p.a,metric)), element('td',fmt(p.b,metric)),
+        element('td',signed(p.reduction,metric),tone(p.reduction)));
+      return row;
+    }));
   }
 
   function fillCell(cell, reduction, limit) {
@@ -3711,9 +3834,15 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
     const speeds = [...new Set(grid.map(p => p[1]))];
     columns = speeds.length;
     const matrix = $('matrix');
-    matrix.innerHTML = '<thead><tr><th scope="col" rowspan="2">Alt. (m)</th><th scope="colgroup" colspan="' +
-      columns + '">True airspeed (m/s)</th></tr><tr>' +
-      speeds.map(v => '<th scope="col">' + v + '</th>').join('') + '</tr></thead>';
+    const head = matrix.createTHead();
+    columnHeadings(head,speeds);
+    const altitude = element('th','Alt. (m)');
+    altitude.scope = 'col';
+    altitude.rowSpan = 2;
+    const airspeed = element('th','True airspeed (m/s)');
+    airspeed.scope = 'colgroup';
+    airspeed.colSpan = columns;
+    head.insertRow(0).append(altitude,airspeed);
     const body = matrix.createTBody();
     let row;
     cells = data.grid.map(([h,v], i) => {
@@ -3761,7 +3890,7 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
     $('grid-view').querySelector('.loss').textContent = 'Higher (−'+end+')';
     $('grid-view').querySelector('.gain').textContent = 'Lower (+'+end+')';
     $('map-title').textContent = metrics[metric] + ' ';
-    $('map-title').append(Object.assign(document.createElement('span'), {textContent:'Mean reduction'}));
+    $('map-title').append(element('span','Mean reduction'));
     results.forEach((c,i) => {
       const cell = cells[i];
       cell.textContent = signed(c.reduction,metric,degrees ? 2 : 1);
@@ -3774,23 +3903,23 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
       cell.setAttribute('aria-label',cell.title);
       fillCell(cell,c.reduction,limit);
     });
-    $('head').innerHTML = '<tr>' + ['Measure', modes[base], modes[trial], 'Reduction', 'Lower / ' + data.seeds.length]
-      .map(title => '<th scope="col">' + title + '</th>').join('') + '</tr>';
+    columnHeadings($('head'),['Measure', modes[base], modes[trial], 'Reduction', 'Lower / ' + data.seeds.length]);
     inspect(index);
   }
 
   const family = key => key.startsWith('wing') ? 'wing' : key === 'effort' ? 'effort' : 'cabin';
+  const familyButtons = [...document.querySelectorAll('#families button')];
   let filter = 'all';
   function filterRows(value) {
     filter = value;
-    for (const button of $('families').children) {
+    for (const button of familyButtons) {
       button.setAttribute('aria-pressed', String(filter === button.value));
     }
     for (const row of $('rows').rows) {
       row.hidden = filter !== 'all' && row.dataset.family !== filter;
     }
   }
-  for (const button of $('families').children) button.onclick = () => {
+  for (const button of familyButtons) button.onclick = () => {
     filterRows(button.value);
     saveComparison();
   };
@@ -3805,7 +3934,7 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
       cell.setAttribute('aria-pressed', String(i === j));
       cell.tabIndex = j === i || j === gridSize || (i === gridSize && j === 0) ? 0 : -1;
     });
-    $('action-status').textContent = '';
+    if ($('action-status')) $('action-status').textContent = '';
     const matrix = $('matrix');
     Array.from(matrix.tHead.rows[1].cells).forEach((th,j) =>
       th.classList.toggle('selected', i < gridSize && j === i % columns));
@@ -3813,14 +3942,19 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
       row.cells[0].classList.toggle('selected', j === Math.floor(i/columns)));
     $('altitude').textContent = number(selected.h);
     $('speed').textContent = selected.v;
-    $('location').textContent = position(selected) + ' · σw 1.5 m/s';
+    $('location').textContent = position(selected) + ' · σw ' + sigma + ' m/s';
     $('change').textContent = describe(reduction,metric);
     $('change').className = tone(reduction);
     $('comparison').textContent = b + ' vs ' + a + ' · ' + metrics[metric];
-    $('means').innerHTML = [[a,baseMean],[b,trialMean]].map(([name,val]) =>
-      '<div><span>' + name + '</span><b>' + fmt(val,metric) + ' <small>' + unit(metric) + '</small></b></div>').join('');
-    $('spread').innerHTML = '<span class="gain">' + better + ' lower</span><span>' + (pairs.length-better-worse) +
-      ' tied</span><span class="loss">' + worse + ' higher</span>';
+    $('means').replaceChildren(...[[a,baseMean],[b,trialMean]].map(([name,val]) => {
+      const item = element('div');
+      const value = element('b',fmt(val,metric)+' ');
+      value.append(element('small',unit(metric)));
+      item.append(element('span',name),value);
+      return item;
+    }));
+    $('spread').replaceChildren(element('span',better+' lower','gain'),
+      element('span',(pairs.length-better-worse)+' tied'), element('span',worse+' higher','loss'));
     $('seed').parentElement.hidden = $('reading').parentElement.hidden = reduction == null;
     let bounds;
     if (reduction == null) {
@@ -3829,7 +3963,7 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
       const changes = pairs.map(p => p.reduction);
       bounds = interval(changes);
       const [lo,hi] = bounds;
-      $('interval').innerHTML = '95% interval <span>' + signed(lo,metric) + ' to ' + signed(hi,metric) + '</span>';
+      $('interval').replaceChildren('95% interval ',element('span',signed(lo,metric)+' to '+signed(hi,metric)));
       plotSeeds(changes);
     }
     const spectrum = $('spectrum').selectedOptions[0].text, structure = $('structure').selectedOptions[0].text;
@@ -3837,7 +3971,7 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
     $('map-result').className = tone(reduction);
     $('map-condition').textContent = position(selected)+' · '+spectrum+' · '+structure;
     $('map-measure').textContent = metrics[metric];
-    $('expanded-condition').textContent = b+' vs '+a+' · '+spectrum+' · '+structure+' · Simulation only';
+    if ($('expanded-condition')) $('expanded-condition').textContent = b+' vs '+a+' · '+spectrum+' · '+structure+' · Simulation only';
     updateGustTable(a,b,metric);
     $('comparison-note').textContent = '';
     $('manual-link').hidden = true;
@@ -3846,9 +3980,8 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
     $('result-pairs').textContent = pairs.length;
     $('result-model').textContent = structure;
     $('table-case').textContent = b+' vs '+a+' · '+spectrum;
-    $('fleet-case').textContent = spectrum+' · '+structure+' · 32 simulated gusts per controller. Select a controller to compare with '+a+'.';
-    $('download').title = pairs.length+' paired records for '+metrics[metric];
-    $('csv-scope').textContent = metrics[metric];
+    if ($('download')) $('download').title = pairs.length+' paired records for '+metrics[metric];
+    if ($('csv-scope')) $('csv-scope').textContent = metrics[metric];
     $('rows').replaceChildren();
     const seatMeans = {}, reductions = {};
     for (const m of data.metrics) {
@@ -3881,7 +4014,7 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
         ($('metric').offsetWidth ? $('metric') : $('map-settings')).focus({preventScroll:true});
       };
       heading.append(link,' ');
-      heading.append(Object.assign(document.createElement('small'), {textContent: unit(m)}));
+      heading.append(element('small',unit(m)));
       row.append(heading);
       row.insertCell().textContent = fmt(r.baseMean,m);
       row.insertCell().textContent = fmt(r.trialMean,m);
@@ -3891,10 +4024,13 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
       row.insertCell().textContent = r.better;
     }
     filterRows(filter);
-    $('fleet').hidden = false;
-    updateControllers(metric,base,trial);
-    if (loopUpdate) loopUpdate();
-    else loopUpdate = window.createControllerLoop?.();
+    if ($('fleet') && $('controllers')) {
+      $('fleet').hidden = false;
+      if ($('fleet-case')) $('fleet-case').textContent = spectrum+' · '+structure+' · 32 simulated gusts per controller. Select a controller to compare with '+a+'.';
+      updateControllers(metric,base,trial);
+      if (loopUpdate) loopUpdate();
+      else loopUpdate = window.createControllerLoop?.();
+    }
     if (reader) {
       const condition = [position(selected),spectrum,structure].join(' · ');
       reader.update({selected, bounds, reductions, condition, base:a, trial:b, metric, measure:metrics[metric],
@@ -3907,15 +4043,17 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
     const prefix=[$('spectrum').value,$('structure').value,selected.h,selected.v].join('/');
     const series=Object.keys(modes).map(mode=>data.groups[prefix+'/'+mode].map(row=>row[column]));
     const maximum=Math.max(...series.flat()) || 1;
-    $('fleet-name').textContent=metrics[metric]+' at '+position(selected);
+    if ($('fleet-name')) $('fleet-name').textContent=metrics[metric]+' at '+position(selected);
     const group=$('controllers');
     Object.entries(modes).forEach(([mode,name],i)=>{
       let button=group.children[i];
       if (!button) {
         button=document.createElement('button');
         button.type='button';
-        button.innerHTML='<span class="controller-name">'+name+'</span><span class="controller-mean"></span>'+
-          '<span class="controller-plot" aria-hidden="true"></span><span class="controller-role"></span>';
+        const plot = element('span',null,'controller-plot');
+        plot.setAttribute('aria-hidden','true');
+        button.append(element('span',name,'controller-name'),element('span',null,'controller-mean'),
+          plot,element('span',null,'controller-role'));
         button.onclick=()=>{
           $('trial').value=mode;
           $('trial').dispatchEvent(new Event('change'));
@@ -4041,7 +4179,7 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
 
   function exportPairs() {
     const [base,trial,spectrum,structure,metric] = settings();
-    const meta = [selected.h,selected.v,1.5,spectrum,structure,base,trial,metric,unit(metric)];
+    const meta = [selected.h,selected.v,sigma,spectrum,structure,base,trial,metric,unit(metric)];
     const field = metric === 'effort' ? 'reduction_deg' : 'reduction_pct';
     const csv = ['altitude_m,speed_mps,sigma_mps,spectrum,structure,reference,comparison,metric,unit,seed,reference_value,comparison_value,'+field,
       ...selected.pairs.map(p => [...meta,p.seed,p.a,p.b,p.reduction].join(','))].join('\r\n');
@@ -4050,31 +4188,76 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
     link.href = URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'}));
     try { link.click(); }
     finally { setTimeout(() => URL.revokeObjectURL(link.href),1000); }
-    $('action-status').textContent = 'CSV prepared for ' + position(selected) + ' · ' + metrics[metric] + ' · 32 pairs.';
+    if ($('action-status')) $('action-status').textContent = 'CSV prepared for ' + position(selected) + ' · ' + metrics[metric] + ' · 32 pairs.';
+  }
+
+  function mapStartLink() {
+    const link = $('start-study');
+    if (!link) return;
+    link.href = '#compare';
+    link.textContent = 'Open flight map';
+  }
+
+  function unavailable() {
+    waves?.stop();
+    $('failure').hidden = false;
+    for (const id of ['experiment','study','fleet','loading']) {
+      if ($(id)) $(id).hidden = true;
+    }
+    mapStartLink();
   }
 
   function attempt(action) {
     try { action(); }
     catch (error) {
       console.error('Flight map unavailable',error);
-      $('failure').hidden = false;
-      $('experiment').hidden = $('study').hidden = $('fleet').hidden = true;
-      $('start-study').href = '#compare';
-      $('start-study').textContent = 'Open flight map';
+      unavailable();
     }
   }
 
-  $('retry').onclick = () => location.reload();
+  function setupAnalysisNav() {
+    const nav = document.querySelector('.analysis-nav');
+    if (!nav) return;
+    const sections = ['compare','results','method'].map(id => ({
+      section:$(id), link:nav.querySelector('a[href="#'+id+'"]')
+    })).filter(item => item.section && item.link);
+    if (!sections.length) return;
+    function highlightSection() {
+      const top = innerHeight*.38;
+      let current = sections[0].link;
+      for (const {section,link} of sections) {
+        if (section.getBoundingClientRect().top < top) current = link;
+      }
+      if (current.hasAttribute('aria-current')) return;
+      for (const {link} of sections) link.removeAttribute('aria-current');
+      current.setAttribute('aria-current','location');
+    }
+    const method = sections.find(item => item.section.id === 'method');
+    if (method) {
+      method.section.addEventListener('toggle',highlightSection);
+      method.link.addEventListener('click',() => { method.section.open = true; });
+    }
+    window.addEventListener('scroll',highlightSection,{passive:true});
+    highlightSection();
+  }
+
+  $('retry')?.addEventListener('click',() => location.reload());
+  // Without data.js, the browser can resolve window.study to the section with id="study".
+  if (typeof isMapStudy !== 'function' || !isMapStudy(data,Object.keys(metrics),Object.keys(modes))) {
+    unavailable();
+    return;
+  }
+  for (const label of document.querySelectorAll('[data-sigma-mps]')) label.textContent = sigma;
   $('reset').onclick = () => attempt(reset);
   $('seed').oninput = readSeed;
-  $('print').onclick = () => window.print();
-  $('download').onclick = () => {
+  $('print')?.addEventListener('click',() => window.print());
+  $('download')?.addEventListener('click',() => {
     try { exportPairs(); }
     catch (error) {
       console.error(error);
-      $('action-status').textContent = 'Could not prepare the CSV. Reload the map and try again.';
+      if ($('action-status')) $('action-status').textContent = 'Could not prepare the CSV. Reload the map and try again.';
     }
-  };
+  });
   for (const id of controls) $(id).onchange = () => attempt(() => {
     const swapped = $('base').value === $('trial').value;
     if (swapped) {
@@ -4086,11 +4269,7 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
   });
 
   attempt(() => {
-    if (!data || data.seeds.length !== 32 || data.seeds.some((s,i) => s !== 1000+i) ||
-        data.grid.length !== 21 || !data.grid.every(p => p.length === 2 && p.every(Number.isFinite)) ||
-        data.metrics.length !== Object.keys(metrics).length || !Object.keys(metrics).every(k => data.metrics.includes(k))) {
-      throw Error('Expected the complete GustLab flight map dataset');
-    }
+    reader = typeof createResultReader === 'function' ? createResultReader() : null;
     for (const id of ['base','trial']) {
       for (const [key,name] of Object.entries(modes)) $(id).add(new Option(name,key));
     }
@@ -4100,15 +4279,13 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
     $('seed').max = data.seeds.length - 1;
     $('first').textContent = data.seeds[0];
     $('last').textContent = data.seeds.at(-1);
-    for (const button of $('families').children) {
-      button.querySelector('span').textContent =
-        data.metrics.filter(m=>button.value==='all'||family(m)===button.value).length;
+    for (const button of familyButtons) {
+      const count = button.querySelector('span');
+      if (count) count.textContent = data.metrics.filter(m=>button.value==='all'||family(m)===button.value).length;
     }
     setupMapTools();
     buildMap();
-    if (reader) {
-      $('start-study').href = '#study';
-    }
+    if (!reader) mapStartLink();
     waves = window.createWaves?.(data.grid, (point, seed) => attempt(() => {
       $('seed').value = seed;
       if (point === index) readSeed();
@@ -4116,18 +4293,7 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
     }), saveComparison);
     reset();
     $('experiment').hidden = false;
-    const links = document.querySelectorAll('.analysis-nav div a');
-    function highlightSection() {
-      const top = innerHeight*.38;
-      const current = $('method').getBoundingClientRect().top < top ? 2 :
-                      $('results').getBoundingClientRect().top < top ? 1 : 0;
-      if (links[current].hasAttribute('aria-current')) return;
-      links.forEach(link=>link.removeAttribute('aria-current'));
-      links[current].setAttribute('aria-current','location');
-    }
-    window.addEventListener('scroll',highlightSection,{passive:true});
-    $('method').addEventListener('toggle',highlightSection);
-    document.querySelector('.analysis-nav a[href="#method"]').onclick = () => { $('method').open = true; };
+    setupAnalysisNav();
   });
   if (!$('experiment').hidden) {
     try { buildStory(); }
@@ -4138,7 +4304,7 @@ window.createWaves = function createWaves(grid, choose, viewChanged) {
       if (lastSearch !== location.search) attempt(restoreComparison);
     });
   }
-  $('loading').hidden = true;
+  if ($('loading')) $('loading').hidden = true;
 })();
 
 </script>
