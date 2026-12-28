@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090c12">
-<meta name="description" content="Replay simulated turbulence at three cabin positions, tune a pitch controller and inspect the exceptional gust at the wing root.">
-<title>Flight lab · GustLab</title>
+
+
 <style>
 /* Shared masthead for the offline collection and the standalone pages. */
 .skip {
@@ -195,6 +195,16 @@ td:first-child,th:first-child { text-align:left }
 
 </style>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20fill%3D%22%230b2030%22%20rx%3D%226%22/%3E%3Cpath%20d%3D%22M2%2020H9L14%209L19%2027L24%2016H34%22%20stroke%3D%22%23ffdf28%22%20fill%3D%22none%22%20stroke-width%3D%223.5%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<title>Flight lab | Simulate a gust and tune a controller | GustLab</title>
+<meta name="description" content="Aircraft simulation. For gust 1000, tuned PD reduced center acceleration RMS by 31.21%. The mean reduction across 32 gusts was 23.74%.">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<link rel="canonical" href="https://thevikerness.github.io/GustLab/lab.html">
+<meta property="og:title" content="Flight lab | Simulate a gust and tune a controller | GustLab">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GustLab">
+<meta property="og:url" content="https://thevikerness.github.io/GustLab/lab.html">
+<meta property="og:description" content="Aircraft simulation. For gust 1000, tuned PD reduced center acceleration RMS by 31.21%. The mean reduction across 32 gusts was 23.74%.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Flight lab | Simulate a gust and tune a controller | GustLab", "description": "Aircraft simulation. For gust 1000, tuned PD reduced center acceleration RMS by 31.21%. The mean reduction across 32 gusts was 23.74%.", "url": "https://thevikerness.github.io/GustLab/lab.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "GustLab", "url": "https://thevikerness.github.io/GustLab/"}}</script>
 </head>
 <body>
 <a class="skip" href="#lab">Skip to content</a>
@@ -324,6 +334,10 @@ td:first-child,th:first-child { text-align:left }
     <p id="message" role="status"></p><input id="link" readonly hidden aria-label="Experiment link">
   </div>
 </main>
+<aside aria-label="Reference simulation" style="max-width:1100px;margin:24px auto;padding:20px 4%;border-top:1px solid #344154;color:#c9d6e5;font:15px/1.55 'Segoe UI',sans-serif">
+<a style="color:#ffdf28;font-weight:600" href="research.html">GustLab research overview</a>
+<p>For gust 1000, tuned PD reduced center acceleration RMS by 31.21%. The mean reduction across 32 gusts was 23.74%.</p>
+<small>Aircraft simulation against open loop · Rigid aircraft · Dryden turbulence · 200 m/s · 3,000 m · Gust standard deviation 1.5 m/s · No flight validation</small></aside>
 <script>
 /** Build an illustrative, unbranded transport mesh. x is forward and z is up. */
 function aircraftMesh() {

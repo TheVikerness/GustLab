@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090c12">
+
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090c12;color:#f4f7fb;font:17px/1.6 "Segoe UI",sans-serif}
+nav,main,footer{width:min(92%,840px);margin:auto}
+nav,footer{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;font-size:15px;padding:18px 0}
+nav{border-bottom:1px solid #303949}
+nav a:first-child{font-weight:700;font-size:22px;letter-spacing:-.04em;color:white;text-decoration:none;margin-right:auto}
+svg{vertical-align:middle;margin-right:8px}
+a{color:#99d4ff;text-underline-offset:4px}
+a:hover,strong{color:#ffdf28}
+:focus-visible{outline:3px solid #ffdf28;outline-offset:4px}
+h1,h2{line-height:1.12;letter-spacing:-.04em;margin:1.4em 0 .5em;font-weight:550}
+h1{font-size:clamp(38px,6vw,68px);margin-top:.85em}
+em{font:italic 1.05em Georgia,serif}
+h2{font-size:clamp(25px,4vw,32px)}
+p{color:#ced9e8;margin:.8em 0;max-width:76ch}
+.lead{font-size:clamp(19px,2.5vw,23px);color:white}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:#c7d5e5;font-size:15px;padding:6px 0 14px}
+th,td{padding:12px 10px;text-align:right;border-bottom:1px solid #303949}
+th{font-weight:500}
+th:first-child{text-align:left;padding-left:0}
+thead{background:#111925;color:#cbe5fa}
+thead th:first-child{padding-left:10px}
+footer{border-top:1px solid #303949;margin:36px auto}
+@media(max-width:550px){body{font-size:16px}nav{gap:14px;font-size:14px}table{font-size:clamp(12px,3.65vw,16px);line-height:1.4}td,th{padding:12px 3px}thead th:first-child{padding-left:4px}}
+@media print{body,p,.lead,caption,thead,strong,a{color:black;background:white}nav,footer{display:none}table{break-inside:avoid}}
+</style>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20fill%3D%22%230b2030%22%20rx%3D%226%22/%3E%3Cpath%20d%3D%22M2%2020H9L14%209L19%2027L24%2016H34%22%20stroke%3D%22%23ffdf28%22%20fill%3D%22none%22%20stroke-width%3D%223.5%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<title>GustLab research | Cabin acceleration and wing loads in turbulence</title>
+<meta name="description" content="How elevator feedback affects simulated cabin acceleration, wing loads and elevator effort across 10,752 runs. Methods, results and limitations.">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<link rel="canonical" href="https://thevikerness.github.io/GustLab/research.html">
+<meta property="og:title" content="GustLab research | Cabin acceleration and wing loads in turbulence">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GustLab">
+<meta property="og:url" content="https://thevikerness.github.io/GustLab/research.html">
+<meta property="og:description" content="How elevator feedback affects simulated cabin acceleration, wing loads and elevator effort across 10,752 runs. Methods, results and limitations.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "GustLab research | Cabin acceleration and wing loads in turbulence", "description": "How elevator feedback affects simulated cabin acceleration, wing loads and elevator effort across 10,752 runs. Methods, results and limitations.", "url": "https://thevikerness.github.io/GustLab/research.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "GustLab", "url": "https://thevikerness.github.io/GustLab/"}}</script>
+</head>
+<body>
+<nav aria-label="GustLab">
+<a href="index.html"><svg width="30" height="24" viewBox="0 0 35 28" aria-hidden="true"><path d="M1 16H8L13 5L18 23L23 12H34" stroke="#ffdf28" fill="none" stroke-width="3" stroke-linejoin="round"/></svg>GustLab</a>
+<a href="index.html#compare">Flight map</a><a href="lab.html">Flight lab</a>
+</nav>
+<main>
+<h1>Where does pitch control <em>help most?</em></h1>
+<p class="lead">In GustLab’s reference simulation, tuned elevator feedback reduced vertical acceleration by <strong>28.87% aft</strong>, 23.74% at the center of gravity and 13.73% at the nose.</p>
+<p>GustLab studies how aircraft respond to turbulence. These values are mean reductions in root mean square (RMS) acceleration across 32 matched gusts compared with an aircraft holding its elevator at trim. The aircraft model has no flight validation.</p>
+<h2>Cabin motion and wing loads</h2>
+<p>Each controller encountered the same Dryden gusts at 200 m/s and 3,000 m altitude. The model used a rigid wing and a vertical wind standard deviation of 1.5 m/s.</p>
+<table>
+<caption>Mean RMS reduction versus open loop, with elevator effort in degrees. Bold marks the largest reduction or lowest effort in each row.</caption>
+<thead><tr><th scope="col">Measure</th><th scope="col">Baseline PD</th><th scope="col">Tuned PD</th><th scope="col">LQR</th></tr></thead>
+<tbody>
+<tr><th scope="row">Nose</th><td><strong>16.27%</strong></td><td>13.73%</td><td>12.79%</td></tr>
+<tr><th scope="row">Center of gravity</th><td>21.33%</td><td><strong>23.74%</strong></td><td>23.72%</td></tr>
+<tr><th scope="row">Aft</th><td>23.59%</td><td>28.87%</td><td><strong>29.67%</strong></td></tr>
+<tr><th scope="row">Wing-root moment</th><td><strong>18.54%</strong></td><td>17.08%</td><td>16.31%</td></tr>
+<tr><th scope="row">Elevator RMS</th><td><strong>0.154°</strong></td><td>0.216°</td><td>0.216°</td></tr>
+</tbody>
+</table>
+<p>Baseline proportional–derivative (PD) control reduced nose acceleration and wing-root bending moment the most while using the least elevator motion. The linear quadratic regulator (LQR) produced the largest reduction aft. At the center, tuned PD and LQR differed by just 0.02 percentage points.</p>
+<h2>One gust raised the peak load</h2>
+<p>Tuned PD lowered the peak absolute wing-root moment in 31 of 32 cases. In <a href="lab.html#1004">gust 1004</a>, it rose from 609.1 to 665.4 kN·m per wing at 50.47 s. A controller can reduce typical cabin motion and still increase the largest load during a gust.</p>
+<h2>How the study works</h2>
+<p>The <a href="study.html">controller study</a> covers 21 flight conditions, two turbulence spectra, rigid and flexible wings, four control configurations and 32 gust seeds. Each of the 10,752 simulated records includes 10 seconds of settling followed by 60 seconds scored at 100 Hz.</p>
+<p>The model places the forward and aft seats 20 m from the center of gravity. Pitch acceleration changes the vertical acceleration at each seat. The wing measurement is the change in bending moment from trim. GustLab calculates each percentage reduction within a matched pair before taking the mean.</p>
+<p>For tuned PD at the reference condition, the 95% bootstrap interval for the mean center acceleration reduction was 22.51% to 25.00%. It describes variation across simulated gusts only. The study does not establish passenger comfort or structural safety.</p>
+<p>The separate <a href="aircraft.html#beam">tabletop beam model</a> predicts a first bending frequency of 6.81 Hz with a 20 g tip mass. The <a href="replay.html">Rayleigh estimate</a> gives 6.74 Hz using one assumed bending shape. Both predictions await physical measurements.</p>
+</main>
+<footer><a href="aircraft.html#aircraft">Watch the aircraft replay</a><a href="lab.html#challenge">Tune a controller</a><a href="https://github.com/TheVikerness/GustLab">GitHub</a></footer>
+</body>
+</html>

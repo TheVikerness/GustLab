@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#060811">
-  <meta name="description" content="Compare simulated cabin acceleration, wing bending and elevator motion for four controllers in turbulence.">
-  <title>Controller study · GustLab</title>
+  
+  
   <style>
 :root {
   color-scheme: dark;
@@ -487,6 +487,16 @@ html:has(#chart-view[open]) { overflow: hidden; }
     });
   </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2036%2036%22%3E%3Crect%20width%3D%2236%22%20height%3D%2236%22%20fill%3D%22%230b2030%22%20rx%3D%226%22/%3E%3Cpath%20d%3D%22M2%2020H9L14%209L19%2027L24%2016H34%22%20stroke%3D%22%23ffdf28%22%20fill%3D%22none%22%20stroke-width%3D%223.5%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<title>Aircraft controller study | PD and LQR feedback | GustLab</title>
+<meta name="description" content="Aircraft simulation. Across 32 gusts, center acceleration RMS fell by 21.33% with baseline PD, 23.74% with tuned PD and 23.72% with LQR.">
+<meta name="robots" content="index,follow,max-snippet:-1,max-image-preview:large">
+<link rel="canonical" href="https://thevikerness.github.io/GustLab/study.html">
+<meta property="og:title" content="Aircraft controller study | PD and LQR feedback | GustLab">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GustLab">
+<meta property="og:url" content="https://thevikerness.github.io/GustLab/study.html">
+<meta property="og:description" content="Aircraft simulation. Across 32 gusts, center acceleration RMS fell by 21.33% with baseline PD, 23.74% with tuned PD and 23.72% with LQR.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Aircraft controller study | PD and LQR feedback | GustLab", "description": "Aircraft simulation. Across 32 gusts, center acceleration RMS fell by 21.33% with baseline PD, 23.74% with tuned PD and 23.72% with LQR.", "url": "https://thevikerness.github.io/GustLab/study.html", "inLanguage": "en", "isPartOf": {"@type": "WebSite", "name": "GustLab", "url": "https://thevikerness.github.io/GustLab/"}}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -746,6 +756,10 @@ html:has(#chart-view[open]) { overflow: hidden; }
       </div>
     </section>
   </main>
+<aside aria-label="Reference simulation" style="max-width:1100px;margin:24px auto;padding:20px 4%;border-top:1px solid #344154;color:#c9d6e5;font:15px/1.55 'Segoe UI',sans-serif">
+<a style="color:#ffdf28;font-weight:600" href="research.html">GustLab research overview</a>
+<p>Across 32 gusts, center acceleration RMS fell by 21.33% with baseline PD, 23.74% with tuned PD and 23.72% with LQR.</p>
+<small>Aircraft simulation against open loop · Rigid aircraft · Dryden turbulence · 200 m/s · 3,000 m · Gust standard deviation 1.5 m/s · No flight validation</small></aside>
   <dialog id="chart-view" aria-labelledby="chart-title" aria-describedby="chart-condition">
     <div class="wrap">
       <header>
